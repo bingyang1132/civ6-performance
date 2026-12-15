@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher only: re-parented into /InGame/TopPanel/RightContents at LoadScreenClose (same as RngPeek's launcher);
+     free-floating fallback below the top bar.  GridButton Style="ButtonControl" as in RngPeek_UI.xml. -->
+<Context Name="AutoCivPerf_TurnTimer_UI">
+  <GridButton ID="TTButton" Anchor="C,C" Size="36,24" Style="ButtonControl" String="TT" ToolTip="AutoCivPerf TurnTimer" />
+</Context>

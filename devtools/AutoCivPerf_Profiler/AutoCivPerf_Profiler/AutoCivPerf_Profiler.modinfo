@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod id="58b16d11-09e4-4dad-ad5d-43e33c305e69" version="1">
+  <Properties>
+    <Name>AutoCivPerf - GameCore Profiler</Name>
+    <Description>Measuring only, no gameplay change. A Civ6DllLoader GameCore plugin that times turn processing, AI, modifier evaluation, path finding and gameplay Lua events, and writes Logs/AutoCivPerf_Profile.csv at every turn end. Requires Civ6DllLoader 1.5.5 (https://github.com/sociometry/Civ6DllLoader). Configuration: Binaries/Win64/Plugins/GameCore/AutoCivPerf_Profiler.ini.</Description>
+    <Teaser>Measuring only: per-turn GameCore timing to Logs/AutoCivPerf_Profile.csv (Civ6DllLoader plugin).</Teaser>
+    <Authors>bingyang1132</Authors>
+    <AffectsSavedGames>0</AffectsSavedGames>
+    <CompatibleVersions>1.2,2.0</CompatibleVersions>
+  </Properties>
+  <Dependencies>
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </Dependencies>
+  <Files>
+    <File>Binaries/Win64/Plugins/GameCore/AutoCivPerf_Profiler.dll</File>
+    <File>Binaries/Win64/Plugins/GameCore/AutoCivPerf_Profiler.ini</File>
+  </Files>
+</Mod>

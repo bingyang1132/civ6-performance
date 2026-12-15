@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AutoCivPerf_TurnTimer: measurement-only mod.  Writes wall-clock timestamps (os.clock, milliseconds) to Lua.log at
+     turn begin/end and at every player's turn activation/deactivation, plus per-turn UI event counts.
+     No database changes, no random numbers, no properties: it does not change gameplay.
+     Optional: a top-bar button "TT" starts N autoplay turns through AutoplayManager (the AI then plays YOUR civ for
+     those turns: use a throw-away copy of the save, do not keep playing that game afterwards).
+     Structure copied from RngPeek (gameplay script + InGame UI context, proven in game). -->
+<Mod id="58434531-2d06-47f7-b7e8-d8bc3b2e003f" version="1">
+  <Properties>
+    <Name>AutoCivPerf TurnTimer</Name>
+    <Description>Measurement only: logs turn and per-player timings (ms) to Lua.log. Optional autoplay button. No gameplay changes.</Description>
+    <Teaser>Turn timing logger</Teaser>
+    <Authors>AutoCiv</Authors>
+    <AffectsSavedGames>0</AffectsSavedGames>
+    <SupportsMultiplayer>0</SupportsMultiplayer>
+    <CompatibleVersions>1.2,2.0</CompatibleVersions>
+  </Properties>
+  <InGameActions>
+    <ImportFiles id="AutoCivPerf_TurnTimer_Imports">
+      <Properties><LoadOrder>300000</LoadOrder></Properties>
+      <File>AutoCivPerf_TurnTimer_UI.lua</File>
+    </ImportFiles>
+    <AddGameplayScripts id="AutoCivPerf_TurnTimer_Gameplay">
+      <Properties><LoadOrder>300000</LoadOrder></Properties>
+      <File>AutoCivPerf_TurnTimer_Gameplay.lua</File>
+    </AddGameplayScripts>
+    <AddUserInterfaces id="AutoCivPerf_TurnTimer_UI">
+      <Properties>
+        <Context>InGame</Context>
+        <LoadOrder>300000</LoadOrder>
+      </Properties>
+      <File>AutoCivPerf_TurnTimer_UI.xml</File>
+    </AddUserInterfaces>
+  </InGameActions>
+  <Files>
+    <File>AutoCivPerf_TurnTimer_Gameplay.lua</File>
+    <File>AutoCivPerf_TurnTimer_UI.lua</File>
+    <File>AutoCivPerf_TurnTimer_UI.xml</File>
+  </Files>
+</Mod>
