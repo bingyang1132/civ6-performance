@@ -40,7 +40,8 @@ python SyncFix\tools\gen_targets.py --game "<游戏目录>\Base\Binaries\Win64St
   有任何不符就不挂钩，日志写明原因。
 - Civ6DllLoader 1.5.5 每个地址只允许一个插件挂钩。SkipHumanGreatWorks 挂钩的 `AI::CultureAi_GreatWorks::Execute`
   也被 Civ6DllMods（https://github.com/sociometry/Civ6DllMods）的 Civ6BasePlugin_GameCore（GreatWorkOptimizer 模块）挂钩；它先占了地址时，
-  本项让出并写日志，其他功能不受影响。
+  本项让出并写日志，其他功能不受影响。跳过人类巨作搜索是 Civ6DllMods 先做的，本插件为没装它的玩家重复；
+  FastPlotChangedRequirement 和同步表修复是新做的。实测数字和条件见根目录的 [REPORT.md](../REPORT.md)。
 - FastPlotChangedRequirement 只改 `OnPlotChanged` 里的一个调用点：原来对每个条件都全图扫描，现在只用游戏自己的判断
   检查变化的那一格。`VerifyPlotChanged=N` 让前 N 次同时运行原来的扫描并比较。
 - 同步表修复给游戏的修改器同步表加一个侧索引，登记/注销不再沿长链表逐个比较；表本身的内容、顺序和原版相同。
@@ -93,7 +94,9 @@ byte-identical DLLs, comparable with `Civ6PerformancePlugins/SHA256SUMS.txt`. Al
 - Civ6DllLoader 1.5.5 allows one plugin hook per address. `AI::CultureAi_GreatWorks::Execute`, hooked by
   SkipHumanGreatWorks, is also hooked by Civ6BasePlugin_GameCore (GreatWorkOptimizer module) of Civ6DllMods
   (https://github.com/sociometry/Civ6DllMods). If that plugin holds the address first, this feature yields and logs it; the other features are
-  unaffected.
+  unaffected. Skipping the human great-work search was done first by Civ6DllMods and is repeated here for players who
+  don't run it; FastPlotChangedRequirement and the sync table fix are new. Measurements and conditions: the root
+  [REPORT.md](../REPORT.md).
 - FastPlotChangedRequirement changes one call site in `OnPlotChanged`: instead of every requirement scanning the whole map,
   the game's own test is applied to the changed plot only. `VerifyPlotChanged=N` also runs the original scan for the first
   N calls and compares.

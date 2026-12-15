@@ -1,0 +1,327 @@
+# 实测报告 / Measurement report：文明6性能优化 0.1.0 + 文明6性能优化-可选插件 0.1.0
+
+[中文](#中文) | [English](#english)
+
+## 中文
+
+在作者的一局和而不同 + 百余个工坊模组的后期存档上：一个后期回合的游戏核心时间 **218.0 s → 33.5 s**，读档 **143 s → 72 s**，
+按下“结束回合”到真正轮到你 **202 s → 56 s**；各轮测试中同一回合、同一玩家的统计数据逐项相同。下面每个数字都写了条件和基线。
+仓库说明见 [README.md](README.md)。
+
+**共同条件**：作者的电脑，Windows 11，Steam 版《文明6》1.0.12.74，风云变幻规则，和而不同全套 + 百余个工坊模组。后期存档：
+106×66（6,996 格）的地图，第 79–82 回合，人类 21 座城，存档缺 10 个模组但能玩。每个数字是 1 次或几次测量，没有误差范围。
+“开新局”和“读档页”两项是另一组测试（小地图新局，2026-12-12）。
+
+### 1. 三个结果
+
+| 指标 | 修复前 | 修复后 | 条件 |
+|---|---|---|---|
+| 一个后期回合的游戏核心时间（第 81 回合） | 218.0 s | **33.5 s**（约 −84.6%） | 游戏自带剖析表 GameCoreProfile 的 Time，含人类回合开始的处理。基线：两个条目都没装，也没有 Civ6DllMods |
+| 读档（开始读档到 PostLoad 结束） | 143 s | **72 s** | 各自是本次启动的第一次读档。基线：第 79 回合档，已装第一个条目、没有插件；修复后：第 80 回合档，两个发布版 |
+| 按下“结束回合”到真正轮到你 | 202 s | **56 s** | 第 80 回合结束到第 81 回合激活（PlayerTurnActivated），日志时间戳，精度 1 秒，各 1 次。基线：什么都不装；修复后：两个发布版 |
+
+### 2. 后期一回合：218.0 → 57.8 → 33.5 s
+
+第 81 回合的 GameCoreProfile Time，每行来自一次测试。
+
+| 测试 | 开了什么 | 合计 | 人类玩家 | AI 和城邦 |
+|---|---|---|---|---|
+| 第二次测试 | 什么都不装 | 218.0 s | 196.8 s | 21.2 s |
+| 第三次测试 B 组 | + 跳过人类巨作搜索（**Civ6DllMods 已做过**）+ 和而不同 Lua 修复（**新**），两项同开 | 57.8 s（−160.2 s） | 30.2 s | 27.6 s |
+| 第四次测试第二轮 | + 城市扫图修复（**新**）+ 同步表修复（**新**） | **33.5 s**（−24.3 s） | 19.5 s | 14.0 s |
+
+AI 和城邦部分第二步是 21.2 → 27.6 s：这一步没有改 AI，差别来自两次测试之间，原因没有查明。
+
+#### 第一步是两件事，没有分开测过
+
+没有只开其中一项的测试，所以 −160.2 s 不能按测试拆开。两项各自的直接测量：
+
+| 项 | 直接测量 | 条件 |
+|---|---|---|
+| 第一步合计 | 218.0 → 57.8 s，−160.2 s | 第 81 回合，第二次测试 → 第三次测试 B 组，两项同开 |
+| 跳过人类巨作搜索（Civ6DllMods 已做过） | 替人类跑一次搜索 **93.9 s** | `CultureAi_GreatWorks::Execute`（人类，1 次），第 80 回合，第三次测试 A 组（都没开），是人类回合开始时最长的那次等待 |
+| 同上，另一组测量 | 同一段等待 132.0 s（第 80 回合）、160.2 s（第 81 回合） | 第二次测试的 WaitForJobs，推断大部分是这项搜索（第三次测试 A 组里同一段等待就是这项搜索） |
+| 和而不同 Lua 修复（新） | 人类回合开始的 Lua：第 81 回合 4.8 → **1.8 s**（−3.0 s）；第 80 回合 15.1 → **5.7 s**（−9.4 s） | PlayerTurnStarted；第 81 回合是第二次测试 → 第三次测试 B 组，第 80 回合修复前是第三次测试 A 组 |
+| 同上 | 回合结束的 Lua（OnGameTurnEnded）2.9 → 1.3 s；第 80 回合地块属性写入 2,197 → 490 次 | 第三次测试 |
+| 未拆分的差额 | 约 63 s（160.2 − 93.9 − 3.0，只是算术差） | 两个测量来自不同回合，不分给任何一项 |
+
+两项直接测量加起来不到 160.2 s：巨作搜索每回合耗时不同（直接测到 93.9 s，另一次测试里同一段等待 132–160 s），
+所以差额不分给任何一项。
+
+#### 已装 Civ6DllMods 的玩家（没有实测）
+
+Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这段时间。从那里起，本项目还能带来的是：和而不同 Lua 修复、
+城市扫图修复、同步表修复，以及开局、读档页的修复。
+
+估算（这种组合没有实测）：城市扫图和同步表两项在巨作已跳过的 57.8 s 上又省了 24.3 s（**−42%**），这两项与巨作无关，
+装了 Civ6DllMods 也应同样生效；再加上 Lua 修复（第 80 回合人类回合开始 −9.4 s），后期每回合的计算时间可以再少 **40% 以上**。
+读档 143 → 72 s（**减半**）全部来自本项目，与巨作无关。Civ6DllMods 对 AI 巨作也有缓存，具体数字会有出入。
+
+### 3. 哪些是前人做过的，哪些是新的
+
+| 修复 | 所在条目 | 来源 | 代表数字（条件见上下文） |
+|---|---|---|---|
+| 跳过人类巨作搜索（SkipHumanGreatWorks） | 文明6性能优化-可选插件 | **前人做过**：[Civ6DllMods](https://github.com/sociometry/Civ6DllMods) 的 GreatWorkOptimizer 早已对人类玩家跳过这项搜索。本插件做同一件事、挂钩同一个地址，为没装 Civ6DllMods 的玩家重复它；两者都装时本项自动让出 | 替人类跑一次搜索 93.9 s（第 80 回合） |
+| 和而不同 BinaryCompress 的 Lua 修复 | 文明6性能优化 | **新**（据作者所知以前没有人做过） | 人类回合开始的 Lua 15.1 → 5.7 s（第 80 回合） |
+| 开局时的临时数据库索引 | 文明6性能优化 | **新** | 开新局的模组组件应用 25.2 → 10.9 s |
+| 读档/存档页（含“加载”按钮没反应的修复） | 文明6性能优化 | **新** | 点选一个存档 1.3–1.5 s → 0.12–0.39 s |
+| 城市扫图修复（FastPlotChangedRequirement） | 文明6性能优化-可选插件 | **新** | 与同步表修复一起：第 81 回合 57.8 → 33.5 s |
+| 同步表修复 | 文明6性能优化-可选插件 | **新** | 读档的 UNSERIALIZE 阶段 69.3 → 12.0 s |
+
+两个插件都需要 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5；第一个条目不需要加载器。
+
+### 4. 按下“结束回合”到真正轮到你
+
+第 80 回合结束 → 第 81 回合激活（PlayerTurnActivated），日志时间戳，精度 1 秒，每行 1 次。
+
+| 开了什么 | 秒 | 测试 |
+|---|---|---|
+| 什么都不装 | 202 s | 第二次测试 |
+| 全部修复（开发版） | 66 s | 第四次测试 |
+| 全部修复（发布版） | **56 s** | 第五次测试 |
+
+这比游戏核心时间长，因为还包括画面、界面和自动存档；切的回合也不同（第 80 回合的 AI 加上第 81 回合人类的开始）。
+
+三种计时各说明什么：
+
+- **游戏核心时间（GameCoreProfile 的 Time）**：一回合里规则计算、AI 和玩法 Lua 的总耗时，包括人类回合开始的处理，不包括画面和自动存档。
+- **结束回合 → 轮到你（PlayerTurnActivated）**：最接近玩家的感受。
+- **界面“回合开始”（LocalPlayerTurnBegin）**：在这个存档上它出现在巨作搜索之前，不代表真正轮到你。第五次测试里它到真正激活隔了 17 s，
+  第二次测试里同一段是 164 s；按它算，第五次测试是 39 s（开发版 47 s），偏短。
+
+### 5. 开局、读档、读档页
+
+| 指标 | 修复前 | 修复后 | 条件 |
+|---|---|---|---|
+| 开新局：点“开始游戏”到出现“开始”按钮 | 67 s | 51 s | 小地图新局，只需第一个条目；同一次启动里先不装、再装各开一局 |
+| 开新局：模组组件应用（1,199 个组件） | 25.2 s | 10.9 s | 同上 |
+| 开新局：CONFIGURE_CONTENT 阶段 | 31.3 s | 17.2 s | 同上 |
+| 开新局：最慢的文件 `DL_Requirements.sql` | 8.79 s | 0.15 s | 同上 |
+| 读档：开始到 PostLoad | 143 s | 79 s（开发版）/ **72 s**（发布版） | 基线已装第一个条目；第 79 / 80 回合档；本次启动第一次读档 |
+| 读档：其中 UNSERIALIZE | 69.3 s | 13.2 s（开发版）/ **12.0 s**（发布版） | 同上；同步表修复 |
+| 读档时的模组组件应用 | 28.1 s | 10.7 s、11.6 s | 第一个条目；基线是另一次启动，同一套模组 |
+| 读档页点选一个存档 | 1.3–1.5 s | 0.12–0.39 s，多数低于 0.1 s | 存档里约 160 个模组；主菜单和游戏内都生效 |
+| 游戏内打开“保存游戏”页 | 1.26 s | 0.20 s | 打开页面的那一帧 |
+
+打开读档页时引擎读存档列表的约 1 s 没有变化（在引擎里）。
+
+**退出到主菜单**：修复前整段退出（Profile.csv 的 HandleGameStateSwap）第一次 44.5 s，同一次启动里后几次 26.3–29.5 s。
+修复后，退出时同步表整表注销 66,898 次只用 1.0 s（第五次测试插件日志；第四次测试 1.2–1.4 s）。插件按每步耗时估算原版这一步要
+30–69 s，但这比原版实测的整段退出最短 26.3 s 还长，估算偏高，这里不用。修复后的整段退出时间没有写进测量报告，这里不列。
+
+### 6. 为什么这么慢
+
+1. **算了 94 秒，答案被扔掉（Civ6DllMods 已做过）**。游戏每回合也替人类玩家跑一遍“巨作收藏分析”，这是 AI 决定巨作摆在哪的搜索。
+   在这个存档上单次 93.9 s（第三次测试直接测到；第二次测试里同一段等待 132–160 s，推断大部分是它），算出的方案对人类从不执行。
+   AI 玩家的同一项分析每回合 36 次，合计只有 7.5–10 ms。插件对人类只算巨作价值（原版在这项分析结尾做的同一步），跳过搜索；
+   AI 不受影响。这一项是 Civ6DllMods 的 GreatWorkOptimizer 先做的，本插件为没装 Civ6DllMods 的玩家重复它。
+2. **改一格，扫全图（新）**。任何一格的归属或改良变化时，每个“城市拥有已改良的某资源”条件都把全图 6,996 格扫一遍，只为判断
+   变化的那一格是不是自己城市的。和而不同有大量这类条件（每个对象合计 929 个），实测每次地块事件约 0.5 s。现在只对那一格做游戏自己的
+   同一个判断，条件更新的次数、顺序和参数与原版相同。修复后每回合 19.5 万–43.5 万次这类处理，合计 40–100 ms。
+3. **几万个加成挤在一个哈希桶（新）**。游戏用一张哈希表登记要联机同步的对象，选桶只看 id 的低 32 位，而所有加成（modifier）的 id
+   低 32 位都一样，于是全落进同一个桶。登记一个新加成要沿链比较 3 遍，注销 2 遍，合起来是 O(N²)。插件另建索引直接找到位置，
+   表本身的内容和顺序与原版相同。读档的 UNSERIALIZE 69.3 → 12.0 s；离线基准 15 万个同桶加成，原版模型登记 275 s + 注销 122 s，
+   插件 0.21 s + 0.20 s。
+4. **和而不同的 BinaryCompress（新，不需要加载器）**。每次都把 15 个地块属性位全部写成 0 再写回，前后都是 1 的位也会撤掉再施加
+   对应修正。现在只写变化的位。第 80 回合地块属性写入 2,197 → 490 次，位翻转 732 → 288 次。
+
+### 7. 怎么确认结果没变
+
+这些是作者做过的验证，不是保证。
+
+| 范围 | 做了什么 | 结果 |
+|---|---|---|
+| 500,000 次 | 城市扫图修复：快速判断与原版全图扫描逐次比较（校验模式），没有一次退回原版 | 0 不一致 |
+| 约 74,000 次 | 同步表修复：登记、注销与原版遍历逐次比较；每批开始整表核对一次 | 0 不一致，全部通过 |
+| 第 79–82 回合 | 各轮测试（不同插件组合）中同一回合、同一玩家的统计数据（Player_Stats.csv）。不开插件的对照组覆盖第 79–80 回合，之后是插件组之间互相比较；从 80 回合档读档继续，和从 79 回合档一路玩下来也相同 | 逐项相同 |
+| 579 张表、192,297 行 | 第一个条目的数据库索引：两局导出的玩法数据库逐表逐行比较（和而不同全套） | 0 差异 |
+| 每次加载 | Lua 修复先在假地块上和原函数对比，结果不同（例如和而不同改了这个函数）就不替换 | 自检通过 |
+
+### 8. 限制
+
+- **一台电脑、一个存档。**每个数字 1 次或几次测量，没有误差范围；不同测试之间有波动（例如原版第 80 回合两次分别是 190.4 s 和 202.0 s）。
+- **多人游戏没有测试过。**所有玩家必须用同样的插件和设置。
+- **模组少、地图小，提速会小得多。**早期存档（第 54 回合）读档的 UNSERIALIZE 只有 8–12 s；后期回合的大头要靠和而不同这类大模组才会出现。
+- **只支持当前游戏版本**（Steam 1.0.12.74，风云变幻规则）。插件挂钩前逐字节核对每个地址，版本不符就不生效。
+- **与 Civ6DllMods 重叠。**跳过人类巨作搜索是 Civ6DllMods 先做的；已经在用它的玩家早已没有这段时间（见第 2 节，没有实测）。
+
+### 9. 做视频的建议
+
+- **分屏 + 对齐日志的秒表**：左原版、右修复版，同一存档同一回合按下结束回合；计时器按 Lua.log 的时间戳对齐，原版 202 秒、修复版 56 秒。
+- **巨作和 Lua 分开讲**：跳过人类巨作搜索要注明“Civ6DllMods 的 GreatWorkOptimizer 先做的”，配它自己的数字（单次 93.9 s，另一次测试
+  132–160 s）；和而不同 Lua 修复是新的，配它自己的数字（人类回合开始的 Lua 15.1 → 5.7 s）。不要把第一步的 160 s 说成任何一项单独省下的。
+- **扫图光标**：让光标逐格扫过 6,996 格；修复版只闪一下变化的那一格。
+- **柱子缩水**：218 → 57.8 → 33.5 依次变短，第一步标出两件事和各自的出处，第二步标“新”。
+
+---
+
+## English
+
+On the author's late-game save with Harmony in Diversity plus about a hundred Workshop mods: GameCore time of one late-game turn
+**218.0 s -> 33.5 s**, save load **143 s -> 72 s**, and from pressing End Turn to your turn really starting **202 s -> 56 s**; the
+player statistics of the same turn and player were identical across the test runs. Every number below states its condition and
+baseline. Repository overview: [README.md](README.md).
+
+**Common conditions**: the author's PC, Windows 11, Steam Civ VI 1.0.12.74, Gathering Storm rules, full Harmony in Diversity plus
+about a hundred Workshop mods. Late-game save: a 106×66 map (6,996 plots), turns 79–82, the human has 21 cities, the save lacks 10
+mods but plays. Each number is one or a few measurements, with no error bars. "New game" and "Load screen" come from another test
+(a new game on a small map, 2026-12-12).
+
+### 1. Three results
+
+| Metric | Before | After | Condition |
+|---|---|---|---|
+| GameCore time of one late-game turn (turn 81) | 218.0 s | **33.5 s** (about −84.6%) | `Time` of the game's own GameCoreProfile table, including the human turn start. Baseline: neither item, no Civ6DllMods |
+| Save load (start of loading to end of PostLoad) | 143 s | **72 s** | First load of each session. Baseline: turn-79 save, item 1 installed, no plugins; after: turn-80 save, both release builds |
+| Pressing End Turn to your turn really starting | 202 s | **56 s** | End of turn 80 to activation of turn 81 (PlayerTurnActivated), log timestamps with 1 s resolution, one run each. Baseline: nothing installed; after: both release builds |
+
+### 2. One late-game turn: 218.0 -> 57.8 -> 33.5 s
+
+GameCoreProfile `Time` of turn 81; each row is one test run.
+
+| Test | What was on | Total | Human player | AI and city-states |
+|---|---|---|---|---|
+| Test 2 | nothing | 218.0 s | 196.8 s | 21.2 s |
+| Test 3, group B | + skip the human great-work search (**done before by Civ6DllMods**) + Harmony in Diversity Lua fix (**new**), both on together | 57.8 s (−160.2 s) | 30.2 s | 27.6 s |
+| Test 4, second run | + city scan fix (**new**) + sync table fix (**new**) | **33.5 s** (−24.3 s) | 19.5 s | 14.0 s |
+
+The AI and city-state part went 21.2 -> 27.6 s in the second row: nothing about the AI was changed in that step; the difference
+comes from between the two test runs and its cause was not found.
+
+#### The first step is two fixes, never measured apart
+
+No run had only one of the two on, so the −160.2 s cannot be split by test. The direct measurement of each:
+
+| Item | Direct measurement | Condition |
+|---|---|---|
+| First step, combined | 218.0 -> 57.8 s, −160.2 s | turn 81, test 2 -> test 3 group B, both on |
+| Skip the human great-work search (done before by Civ6DllMods) | one search for the human: **93.9 s** | `CultureAi_GreatWorks::Execute` (human, 1 call), turn 80, test 3 group A (both off); the longest wait at the human turn start |
+| same, another measurement | the same wait: 132.0 s (turn 80), 160.2 s (turn 81) | WaitForJobs in test 2, inferred to be mostly this search (in test 3 group A the same wait was this job) |
+| Harmony in Diversity Lua fix (new) | Lua at the human turn start: turn 81 4.8 -> **1.8 s** (−3.0 s); turn 80 15.1 -> **5.7 s** (−9.4 s) | PlayerTurnStarted; turn 81 is test 2 -> test 3 group B, turn 80 "before" is test 3 group A |
+| same | Lua at turn end (OnGameTurnEnded) 2.9 -> 1.3 s; turn 80 plot-property writes 2,197 -> 490 | test 3 |
+| Not attributed | about 63 s (160.2 − 93.9 − 3.0, arithmetic only) | the two measurements come from different turns; the remainder is not given to either fix |
+
+The two direct measurements do not add up to 160.2 s: the great-work search costs a different amount each turn (93.9 s measured
+directly; the same wait was 132–160 s in another test), so the remainder is not assigned to either fix.
+
+#### Players who already run Civ6DllMods (not measured)
+
+Civ6DllMods already skips the great-work search for humans, so their starting point never had that cost. From there this project
+still adds the Harmony in Diversity Lua fix, the city scan fix, the sync table fix, and the loading and Load/Save screen fixes.
+
+Estimate (that combination was not measured): with great works already skipped, the city scan and sync table fixes took 57.8 s
+down by another 24.3 s (**-42%**). Neither touches great works, so they should work the same with Civ6DllMods; with the Lua fix
+(-9.4 s at the turn-80 human turn start) on top, late-game turn processing drops by **over 40%**. Save loading 143 -> 72 s
+(**halved**) is all this project's and unrelated to great works. Civ6DllMods also caches AI great-work results, so exact numbers will differ.
+
+### 3. What was done before, and what is new
+
+| Fix | Item | Origin | Headline number (conditions above) |
+|---|---|---|---|
+| Skip the human great-work search (SkipHumanGreatWorks) | Civ6 Performance - Optional Plugins | **Done before**: the GreatWorkOptimizer of [Civ6DllMods](https://github.com/sociometry/Civ6DllMods) already skips this search for human players. This plugin does the same thing at the same hook address and repeats it for players who don't run Civ6DllMods; with both installed it yields | one search for the human: 93.9 s (turn 80) |
+| Harmony in Diversity BinaryCompress Lua fix | Civ6 Performance | **New** (to the author's knowledge nobody had done it) | Lua at the human turn start 15.1 -> 5.7 s (turn 80) |
+| Temporary database indexes while loading | Civ6 Performance | **New** | applying mod components for a new game 25.2 -> 10.9 s |
+| Load/Save screens (including the Load button fix) | Civ6 Performance | **New** | clicking a save 1.3–1.5 s -> 0.12–0.39 s |
+| City scan fix (FastPlotChangedRequirement) | Civ6 Performance - Optional Plugins | **New** | together with the sync table fix: turn 81 57.8 -> 33.5 s |
+| Sync table fix | Civ6 Performance - Optional Plugins | **New** | UNSERIALIZE phase of a save load 69.3 -> 12.0 s |
+
+Both plugins need [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5; item 1 needs no loader.
+
+### 4. Pressing End Turn to your turn really starting
+
+End of turn 80 -> activation of turn 81 (PlayerTurnActivated), log timestamps with 1 s resolution, one run per row.
+
+| What was on | Seconds | Test |
+|---|---|---|
+| nothing | 202 s | test 2 |
+| all fixes (development build) | 66 s | test 4 |
+| all fixes (release build) | **56 s** | test 5 |
+
+This is longer than the GameCore time because it also includes rendering, UI and the autosave, and it cuts the turns differently
+(the AI of turn 80 plus the human start of turn 81).
+
+What the three timings mean:
+
+- **GameCore time (`Time` in GameCoreProfile)**: rules, AI and gameplay Lua of one turn, including the human turn start; no rendering, no autosave.
+- **End Turn -> your turn (PlayerTurnActivated)**: closest to what the player feels.
+- **UI "turn begins" (LocalPlayerTurnBegin)**: on this save it arrives before the great-work search, so it does not mean your turn has
+  started. In test 5 it came 17 s before the real activation; in test 2 the same gap was 164 s. Timed by it, test 5 gives 39 s
+  (development build 47 s), which is too short.
+
+### 5. New game, save load, Load screen
+
+| Metric | Before | After | Condition |
+|---|---|---|---|
+| New game: Start Game click to "Begin" button | 67 s | 51 s | new game on a small map, item 1 only; one game without and one with it in the same session |
+| New game: applying mod components (1,199 components) | 25.2 s | 10.9 s | same |
+| New game: CONFIGURE_CONTENT phase | 31.3 s | 17.2 s | same |
+| New game: slowest file `DL_Requirements.sql` | 8.79 s | 0.15 s | same |
+| Save load: start to PostLoad | 143 s | 79 s (development) / **72 s** (release) | baseline with item 1 installed; turn-79 / turn-80 save; first load of the session |
+| Save load: UNSERIALIZE | 69.3 s | 13.2 s (development) / **12.0 s** (release) | same; sync table fix |
+| Save load: applying mod components | 28.1 s | 10.7 s, 11.6 s | item 1; baseline from an earlier session with the same mod set |
+| Clicking a save in the Load screen | 1.3–1.5 s | 0.12–0.39 s, mostly under 0.1 s | about 160 mods in the save; front end and in game |
+| Opening the in-game Save screen | 1.26 s | 0.20 s | the frame that opens the screen |
+
+The engine's ~1 s read of the save list when the Load screen opens is unchanged (engine side).
+
+**Quitting to the main menu**: before the fix the whole quit (HandleGameStateSwap in Profile.csv) took 44.5 s the first time and
+26.3–29.5 s on later quits in the same session. After the fix, unregistering the whole sync table at quit (66,898 entries) took 1.0 s
+(test 5 plugin log; 1.2–1.4 s in test 4). The plugin's per-step estimate for the vanilla version of that step is 30–69 s, but that is
+longer than the shortest measured vanilla quit (26.3 s), so the estimate is too high and is not used here. The whole quit time after
+the fix is not in the measurement reports and is not listed.
+
+### 6. Why it was slow
+
+1. **94 seconds of work, thrown away (done before by Civ6DllMods).** Every turn the game also runs the "great work collection
+   analysis", the AI's search for where to put great works, for the human player. On this save one run took 93.9 s (measured
+   directly in test 3; the same wait was 132–160 s in test 2, inferred to be mostly this job), and its result is never applied to
+   humans. The same analysis for the AI players runs 36 times per turn and takes only 7.5–10 ms in total. The plugin computes only the
+   great-work values for humans (the step vanilla does at the end of that job) and skips the search; AI players are unchanged. The
+   GreatWorkOptimizer of Civ6DllMods did this first; this plugin repeats it for players who don't run Civ6DllMods.
+2. **One plot changes, the whole map is scanned (new).** Whenever a plot changes owner or improvement, every "city has improved
+   resource" requirement scans all 6,996 plots just to learn whether that one plot belongs to its city. Harmony in Diversity has many
+   of these (929 instances per subject in total); one plot event took about 0.5 s. Now the game's own test is applied to that plot
+   only; requirement updates happen with the same count, order and arguments as in vanilla. After the fix: 195,000–435,000 such events
+   per turn, 40–100 ms in total.
+3. **Tens of thousands of modifiers in one hash bucket (new).** The game registers objects to sync in a hash table that picks the
+   bucket from the low 32 bits of the id, and every modifier id has the same low 32 bits, so all of them land in one bucket.
+   Registering a new modifier walks that chain 3 times and unregistering 2 times: O(N²) in total. The plugin keeps a side index that
+   finds the entry directly; the table's content and order are the same as in vanilla. Save-load UNSERIALIZE 69.3 -> 12.0 s; offline
+   benchmark with 150,000 modifiers in one bucket: vanilla model 275 s register + 122 s unregister, plugin 0.21 s + 0.20 s.
+4. **Harmony in Diversity's BinaryCompress (new, no loader needed).** It wrote all 15 plot-property bits to 0 and back every time,
+   so bits that were 1 before and after still had their modifiers removed and re-applied. Now only the bits that change are written.
+   Turn 80: plot-property writes 2,197 -> 490, bit flips 732 -> 288.
+
+### 7. How the results were checked
+
+This is what the author checked, not a guarantee.
+
+| Scope | What was done | Result |
+|---|---|---|
+| 500,000 calls | city scan fix: fast test compared with the vanilla whole-map scan call by call (verify mode); never fell back to vanilla | 0 mismatches |
+| about 74,000 operations | sync table fix: register/unregister compared with the vanilla walk one by one; whole table compared at the start of every burst | 0 mismatches, all audits passed |
+| turns 79–82 | player statistics (Player_Stats.csv) of the same turn and player across the test runs (different plugin sets). The control run without plugins covers turns 79–80; later turns compare plugin runs with each other; continuing from the turn-80 save matched playing on from the turn-79 save | identical |
+| 579 tables, 192,297 rows | item 1 database indexes: exported gameplay databases of two games compared table by table, row by row (full Harmony in Diversity) | 0 differences |
+| every load | the Lua fix first runs the original and the replacement on a fake plot and does not replace anything if they differ (e.g. Harmony in Diversity changed the function) | self-test passed |
+
+### 8. Limits
+
+- **One PC, one save.** Each number is one or a few measurements, with no error bars; numbers vary between runs (e.g. vanilla turn 80
+  was 190.4 s in one run and 202.0 s in another).
+- **Multiplayer is untested.** Every player must use the same plugins and settings.
+- **With fewer mods or a smaller map the gain is much smaller.** On an early save (turn 54) UNSERIALIZE took only 8–12 s; the big
+  late-game costs appear with large mods such as Harmony in Diversity.
+- **Current game build only** (Steam 1.0.12.74, Gathering Storm rules). The plugins check every address byte by byte before hooking
+  and stay inactive on a mismatch.
+- **Overlap with Civ6DllMods.** Skipping the human great-work search was done first by Civ6DllMods; players who already run it never
+  had that cost (see section 2, not measured).
+
+### 9. Notes for video makers
+
+- **Split screen with a log-aligned stopwatch**: vanilla on the left, fixed on the right, same save and turn; align the timer to the
+  Lua.log timestamps: 202 s for vanilla, 56 s for the fixed game.
+- **Present great works and the Lua fix separately**: credit the great-work skip to "the GreatWorkOptimizer of Civ6DllMods, which did
+  it first", with its own number (93.9 s for one search; 132–160 s in another test); present the Harmony in Diversity Lua fix as new,
+  with its own number (Lua at the human turn start 15.1 -> 5.7 s). Do not present the 160 s of the first step as saved by either one alone.
+- **Scanning cursor**: sweep a cursor over all 6,996 plots; the fixed version flashes only the plot that changed.
+- **Shrinking bars**: 218 -> 57.8 -> 33.5; label both fixes of the first step with their origin, and the second step as new.

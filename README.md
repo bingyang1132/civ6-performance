@@ -11,10 +11,11 @@
 | **文明6性能优化**（仓库根目录 `Civ6Performance/`） | 0.1.0（预发布） | 无，只用 SQL 和 Lua | 大量模组下开局和读档更快、读档页点选不卡；配合和而不同时过回合更快 |
 | **文明6性能优化-可选插件**（`plugins/`） | 0.1.0（预发布） | [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 | 原生插件：后期回合的 GameCore 时间和读档时间大幅缩短 |
 
-两个条目互相独立，可以只装一个，也可以一起用。
+两个条目互相独立，可以只装一个，也可以一起用。全部实测数字、条件和基线，以及哪些修复是前人做过的、哪些是新的，见
+[实测报告 REPORT.md](REPORT.md)。
 
-- 文明6性能优化：创意工坊条目：尚未上传。
-- 文明6性能优化-可选插件：创意工坊条目：尚未上传。
+- 文明6性能优化：创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3856548311>
+- 文明6性能优化-可选插件：创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3856548507>
 
 ### 第一个条目：文明6性能优化
 
@@ -26,8 +27,9 @@
 2. **读档/存档页**：替换 `LoadSaveMenu_Shared.lua`（主菜单和游戏内都生效）。原版每点一个存档，就对存档里的
    每个模组各调两次引擎接口（约 160 个模组时约 320 次）；现在每次游戏只调一次 `Modding.GetInstalledMods()`，
    检查和排序的结果按完全相同的输入缓存。列表、排序、红色模组名、“加载”按钮状态都和原版一样。
-3. **修复原版 bug**：存档列出了已卸载的模组时，原版点“加载”没有任何反应（Lua.log 报
-   `bad argument #1 to 'lIsModCompatible'`）。现在会正常开始读档；缺内容时由游戏自己报错。
+3. **放开读档按钮**：存档列出了已卸载的模组时，原版点“加载”没有任何反应（Lua.log 报
+   `bad argument #1 to 'lIsModCompatible'`）。原版这样也许是有意拦住缺模组的存档，只是没有任何提示。现在会开始读档，
+   缺内容时由游戏自己报错；缺模组的存档可能读不进或出问题，请自行判断。
 4. **和而不同 Lua 修复**（`Civ6Performance_LuaFix.lua`，游戏内脚本）：和而不同的 `Utils.BinaryCompress` 每次都把
    15 个地块属性位全部写成 0，再把该为 1 的写回去。每次写属性都会让游戏重新评估挂在这个属性上的修正，所以前后都是
    1 的位也会被撤掉再重新施加。替换后的函数只写真正变化的位，**最终地块属性（总值键、每个位键，包括 nil 和 0 的
@@ -120,7 +122,7 @@
 
 | 插件 / 开关 | 默认 | 作用 |
 |---|---|---|
-| `Civ6Perf_GameCore.dll`（GameCore 插件，每局加载）: `SkipHumanGreatWorks` | 开 | 每回合游戏会替人类玩家也跑一遍“巨作收藏分析”（AI 摆放巨作的搜索；作者的后期存档上每回合约 94 s），算出的方案对人类从不执行。现在对人类只计算巨作价值（原版在这项分析结尾做的同一步），跳过搜索。AI 不受影响。 |
+| `Civ6Perf_GameCore.dll`（GameCore 插件，每局加载）: `SkipHumanGreatWorks` | 开 | 每回合游戏会替人类玩家也跑一遍“巨作收藏分析”（AI 摆放巨作的搜索；作者的后期存档上第 80 回合实测单次 93.9 s，另一次测试里同一段等待 132–160 s），算出的方案对人类从不执行。现在对人类只计算巨作价值（原版在这项分析结尾做的同一步），跳过搜索。AI 不受影响。**这一项 Civ6DllMods 已经做过**，见下。 |
 | 同上: `FastPlotChangedRequirement` | 开 | 任何一格的归属或改良变化时，每个“城市拥有已改良的某资源”条件（REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED）都把全图逐格扫一遍，只为判断变化的那一格是不是自己城市的。现在只用游戏自己的同一个判断检查那一格；条件更新的次数、顺序和参数与原版逐一相同。 |
 | 同上: `VerifyPlotChanged` | 0 | 校验模式：前 N 次同时运行原来的全图扫描并比较，不一致写日志。 |
 | `Civ6Perf_SyncFix.dll`（全局插件，游戏启动时加载）: `Enable` | 1 | 同步表修复：修改器登记/注销时，游戏要沿一条几万长的链表逐个比较。现在用侧索引直接找到，表本身的内容和顺序与原版相同。读档、回合处理和退出到主菜单都更快。 |
@@ -131,9 +133,12 @@
 
 #### 与 Civ6DllMods 的关系
 
-`SkipHumanGreatWorks` 和 [Civ6DllMods](https://github.com/sociometry/Civ6DllMods) 的 Civ6BasePlugin_GameCore（GreatWorkOptimizer 模块）
-对人类玩家做的是**同一件事**，挂钩同一个地址（`AI::CultureAi_GreatWorks::Execute`）。Civ6DllLoader 每个地址只允许一个插件挂钩：
-它先占了地址时，本项自动让出并在日志里写明，本插件的其他部分照常工作。**已经在用它的玩家从另外两部分获益**。
+**跳过人类巨作搜索是前人做过的**：[Civ6DllMods](https://github.com/sociometry/Civ6DllMods) 的 Civ6BasePlugin_GameCore（GreatWorkOptimizer
+模块）早已对人类玩家跳过这项搜索。`SkipHumanGreatWorks` 做的是**同一件事**，挂钩同一个地址（`AI::CultureAi_GreatWorks::Execute`），
+是为没装 Civ6DllMods 的玩家重复它。Civ6DllLoader 每个地址只允许一个插件挂钩：它先占了地址时，本项自动让出并在日志里写明，
+本插件的其他部分照常工作。本条目新做的是另外两部分（城市扫图修复、同步表修复），第一个条目新做的是加载索引、读档/存档页和
+和而不同 Lua 修复。**已经在用 Civ6DllMods 的玩家照样明显提速**：城市扫图和同步表两项在巨作已跳过的基础上又把后期回合
+省了 42%（57.8 → 33.5 s），加上 Lua 修复估计再少 40% 以上；读档减半（143 → 72 s）全部来自本项目（这种组合没有实测，见 [REPORT.md](REPORT.md)）。
 
 #### 实测效果（作者的电脑）
 
@@ -142,12 +147,21 @@
 | 一个后期回合（第 81 回合）的 GameCore 时间 | 秒 |
 |---|---|
 | 不装（也没有 Civ6DllMods） | 218.0 |
-| SkipHumanGreatWorks + 第一个条目的 Lua 修复 | 57.8 |
-| 再加 FastPlotChangedRequirement 和同步表修复 | **33.5** |
+| 跳过人类巨作搜索（Civ6DllMods 已做过）和第一个条目的 Lua 修复（新）同开；两项没有分开测过 | 57.8 |
+| 再加 FastPlotChangedRequirement 和同步表修复（新） | **33.5** |
+
+中间一步的两项各自的直接测量（没有只开其中一项的测试）：
+
+| 项 | 直接测量 | 条件 |
+|---|---|---|
+| 跳过人类巨作搜索（Civ6DllMods 已做过） | 替人类跑一次搜索 93.9 s | 第 80 回合，两项都没开的那组测试；另一次测试里同一段等待 132.0 s（第 80 回合）、160.2 s（第 81 回合），推断大部分是这项搜索 |
+| 第一个条目的 Lua 修复（新） | 人类回合开始的 Lua 15.1 → 5.7 s（第 80 回合）、4.8 → 1.8 s（第 81 回合） | PlayerTurnStarted |
+
+两项加起来不到中间一步的 160.2 s：巨作搜索每回合耗时不同，差额不分给任何一项。详见 [REPORT.md](REPORT.md)。
 
 | 读档（开始读档到加载完成） | 秒 |
 |---|---|
-| 不装 | 143 |
+| 不装本条目（已装第一个条目） | 143 |
 | 同步表修复（其中 UNSERIALIZE 阶段 69.3 s → 13.2 s） | **79** |
 
 数字只来自这一台电脑和这一个存档；模组少、地图小时提速会小得多。
@@ -182,6 +196,7 @@
 | `Civ6Performance/` | 第一个条目的模组文件夹（与创意工坊、压缩包相同） |
 | `plugins/` | 第二个条目：模组文件夹 `Civ6PerformancePlugins/`、两个插件的源码、离线测试、地址核对脚本 |
 | `devtools/` | 测量和验证工具（不是正常游戏用的），见 [devtools/README.md](devtools/README.md) |
+| `REPORT.md` | 实测报告：全部数字、条件和基线，哪些修复是前人做过的、哪些是新的 |
 | `CHANGELOG.md` | 两个条目的更新日志 |
 
 ### 开发工具（`devtools/`）
@@ -212,6 +227,11 @@ python devtools\db_diff.py a.sqlite b.sqlite
 `content_replay.py` 的起点库是游戏启动后没开局时 `Cache\DebugGameplay.sqlite` 的副本（就是每次开局回滚到的状态），
 风云变幻局还要用 `--embedded-from` 指定一份风云变幻局的导出库（提供规则 DLL 内嵌的数据）；不要直接对游戏目录里的文件操作。
 
+### 致谢
+
+感谢 利牙菠萝 的赞助。本项目在 Claude（Anthropic 的 AI）的帮助下完成。跳过人类巨作搜索这一项最早由
+[Civ6DllMods](https://github.com/sociometry/Civ6DllMods) 的 GreatWorkOptimizer 实现，感谢其作者。
+
 ### 许可
 
 MIT，见 [LICENSE](LICENSE)。`Civ6Performance/UI/FrontEnd/LoadSaveMenu_Shared.lua` 由游戏原文件改写而来（原文件版权归 Firaxis Games），
@@ -228,10 +248,11 @@ This repository holds two Civilization VI mods (two Steam Workshop items) by bin
 | **Civ6 Performance** (`Civ6Performance/` at the root) | 0.1.0 (pre-release) | nothing; pure SQL and Lua | faster new-game and save loading with large mod sets, no lag in the Load/Save screens, faster turns with Harmony in Diversity |
 | **Civ6 Performance - Optional Plugins** (`plugins/`) | 0.1.0 (pre-release) | [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 | native plugins: much shorter late-game GameCore turn time and save loading |
 
-The two items are independent: use either one or both.
+The two items are independent: use either one or both. All measurements with their conditions and baselines, and which fixes were
+done before and which are new: [measurement report REPORT.md](REPORT.md).
 
-- Civ6 Performance: Steam Workshop item: not uploaded yet.
-- Civ6 Performance - Optional Plugins: Steam Workshop item: not uploaded yet.
+- Civ6 Performance: Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3856548311>
+- Civ6 Performance - Optional Plugins: Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3856548507>
 
 ### Item 1: Civ6 Performance
 
@@ -245,8 +266,9 @@ The two items are independent: use either one or both.
    mod of a save on every click (about 320 calls with 160 mods); now names come from one `Modding.GetInstalledMods()` call per
    session, and requirement checks and the name sort are cached by their exact input. List, sort, red mod names and the Load
    button state are unchanged.
-3. **Fix of a base-game bug**: when a save lists an uninstalled mod, the original Load button does nothing (Lua.log:
-   `bad argument #1 to 'lIsModCompatible'`). Now the load starts; if content is missing the game reports it itself.
+3. **Load button no longer blocked**: when a save lists an uninstalled mod, the original Load button does nothing (Lua.log:
+   `bad argument #1 to 'lIsModCompatible'`). The game may mean to stop such saves, but it gives no message. Now the load
+   starts and the game reports missing content itself; a save that misses a mod may fail to load or misbehave, so use your judgment.
 4. **Harmony in Diversity Lua fix** (`Civ6Performance_LuaFix.lua`, gameplay script): Harmony in Diversity's `Utils.BinaryCompress`
    writes all 15 plot-property bits to 0 and then the set bits back to 1. Every property write makes the game re-evaluate the
    modifiers on that property, so a bit that is 1 before and after still has its modifiers removed and re-applied. The
@@ -348,7 +370,7 @@ redistributes any file of the loader. Without the loader the mod does nothing.
 
 | Plugin / setting | Default | What it does |
 |---|---|---|
-| `Civ6Perf_GameCore.dll` (GameCore plugin, loaded per game): `SkipHumanGreatWorks` | on | Every turn the game also runs the "great work collection analysis" (the AI's great-work placement search; about 94 s per turn on the author's late-game save) for human players and never applies its result to them. Now only the great-work values are computed for humans (the same step vanilla does at the end of that job) and the search is skipped. AI players are unchanged. |
+| `Civ6Perf_GameCore.dll` (GameCore plugin, loaded per game): `SkipHumanGreatWorks` | on | Every turn the game also runs the "great work collection analysis" (the AI's great-work placement search; one run measured 93.9 s on turn 80 of the author's late-game save, and the same wait was 132–160 s in another test) for human players and never applies its result to them. Now only the great-work values are computed for humans (the same step vanilla does at the end of that job) and the search is skipped. AI players are unchanged. **Civ6DllMods already did this**, see below. |
 | same: `FastPlotChangedRequirement` | on | Whenever a plot changes owner or improvement, every "city has improved resource" requirement (REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED) scans the whole map only to find out whether that one plot belongs to its city. Now the game's own test is applied to that plot only; requirement updates happen with the same count, order and arguments as in vanilla. |
 | same: `VerifyPlotChanged` | 0 | verify mode: the first N calls also run the original whole-map scan and compare; differences are logged. |
 | `Civ6Perf_SyncFix.dll` (Global plugin, loaded at game start): `Enable` | 1 | Sync table fix: registering or unregistering a modifier made the game compare along a chain tens of thousands long. Now a side index finds the entry directly; the table's content and order are the same as in vanilla. Save loading, turn processing and quitting to the main menu get faster. |
@@ -360,10 +382,14 @@ feature can be switched off on its own. Logs: `Logs\Civ6Perf_GameCore.log` (one 
 
 #### Relation to Civ6DllMods
 
-`SkipHumanGreatWorks` does **the same thing** for human players as Civ6BasePlugin_GameCore (GreatWorkOptimizer module) of
-[Civ6DllMods](https://github.com/sociometry/Civ6DllMods) and hooks the same address (`AI::CultureAi_GreatWorks::Execute`).
+**Skipping the human great-work search was done before**: Civ6BasePlugin_GameCore (GreatWorkOptimizer module) of
+[Civ6DllMods](https://github.com/sociometry/Civ6DllMods) already skips it for human players. `SkipHumanGreatWorks` does **the same
+thing** at the same address (`AI::CultureAi_GreatWorks::Execute`) and repeats it for players who don't run Civ6DllMods.
 Civ6DllLoader allows one plugin hook per address: if that plugin holds it first, this feature yields and logs it, and the rest
-of this item works as usual. **Players who already run it gain from the other two parts.**
+of this item works as usual. New in this item are the other two parts (city scan fix, sync table fix); new in item 1 are the
+loading indexes, the Load/Save screens and the Harmony in Diversity Lua fix. **Players who already run Civ6DllMods still gain a lot**:
+with great works already skipped, the city scan and sync table fixes cut the late turn by another 42% (57.8 -> 33.5 s), with the Lua
+fix an estimated 40%+ in all; save loading is halved (143 -> 72 s), all from this project (combination not measured, see [REPORT.md](REPORT.md)).
 
 #### Measured (the author's PC)
 
@@ -372,12 +398,22 @@ Same conditions as above (full Harmony in Diversity, the author's late-game save
 | GameCore time of one late-game turn (turn 81) | s |
 |---|---|
 | without (and without Civ6DllMods) | 218.0 |
-| SkipHumanGreatWorks + the Lua fix of item 1 | 57.8 |
-| + FastPlotChangedRequirement and the sync table fix | **33.5** |
+| skip of the human great-work search (done before by Civ6DllMods) and the Lua fix of item 1 (new), both on; never measured apart | 57.8 |
+| + FastPlotChangedRequirement and the sync table fix (new) | **33.5** |
+
+Direct measurements of the two parts of the middle step (no run had only one of them on):
+
+| Part | Direct measurement | Condition |
+|---|---|---|
+| Skip of the human great-work search (done before by Civ6DllMods) | one search for the human: 93.9 s | turn 80, the run with both off; in another test the same wait was 132.0 s (turn 80) and 160.2 s (turn 81), inferred to be mostly this search |
+| Lua fix of item 1 (new) | Lua at the human turn start 15.1 -> 5.7 s (turn 80), 4.8 -> 1.8 s (turn 81) | PlayerTurnStarted |
+
+The two do not add up to the 160.2 s of the middle step: the great-work search costs a different amount each turn, and the
+remainder is not assigned to either. Details: [REPORT.md](REPORT.md).
 
 | Save load (start of loading to loaded) | s |
 |---|---|
-| without | 143 |
+| without this item (item 1 installed) | 143 |
 | sync table fix (UNSERIALIZE phase 69.3 s -> 13.2 s) | **79** |
 
 Numbers are from one PC and one save; with fewer mods or a smaller map the gain is much smaller.
@@ -415,6 +451,7 @@ Numbers are from one PC and one save; with fewer mods or a smaller map the gain 
 | `Civ6Performance/` | the mod folder of item 1 (same as on the Workshop and in the zip) |
 | `plugins/` | item 2: the mod folder `Civ6PerformancePlugins/`, source of both plugins, offline tests, address-check scripts |
 | `devtools/` | measuring and verification tools (not for normal play), see [devtools/README.md](devtools/README.md) |
+| `REPORT.md` | measurement report: all numbers with conditions and baselines; which fixes were done before and which are new |
 | `CHANGELOG.md` | changelog of both items |
 
 ### Developer tools (`devtools/`)
@@ -428,6 +465,11 @@ foreign keys like the game; `--pre-sql`, `--inject`), `db_diff.py` compares two 
 verifies the shipped file), and `loadscreen_harness/` compares the original and the replacement inside the game's own Lua VM
 (HavokScript_FinalRelease.dll loaded from the game folder; the game is not started).
 Give the game folder with `--game` or the `CIV6_GAME_DIR` environment variable.
+
+### Thanks
+
+Thanks to 利牙菠萝 for sponsoring this work. Made with the help of Claude (Anthropic's AI). Skipping the human great-work
+search was first done by the GreatWorkOptimizer of [Civ6DllMods](https://github.com/sociometry/Civ6DllMods); thanks to its author.
 
 ### License
 

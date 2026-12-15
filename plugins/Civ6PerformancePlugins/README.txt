@@ -18,13 +18,15 @@
     同步表修复：修改器登记/注销不再沿长链表逐个比较（读档、回合处理更快）
 每一项都可以在对应 ini 里关闭。日志：Logs\Civ6Perf_GameCore.log、Logs\Civ6Perf_SyncFix.log、Civ6DllLoader_Loader.log。
 
-SkipHumanGreatWorks 与 Civ6DllMods（https://github.com/sociometry/Civ6DllMods）的 Civ6BasePlugin_GameCore（GreatWorkOptimizer 模块）对人类玩家
-做的是同一件事。两者都装时，先占到地址的那个生效，本项自动让出并写日志，其他部分照常。
+SkipHumanGreatWorks 是前人做过的：Civ6DllMods（https://github.com/sociometry/Civ6DllMods）的 Civ6BasePlugin_GameCore（GreatWorkOptimizer 模块）
+早已对人类玩家跳过这项搜索，本插件为没装它的玩家重复。两者都装时，先占到地址的那个生效，本项自动让出并写日志，其他部分照常。
+新做的是 FastPlotChangedRequirement 和同步表修复。
 只支持当前游戏版本（Steam 1.0.12.74）；版本不符时插件不生效并在日志里写明原因。
 联机没有测试过：所有玩家必须使用同样的插件和同样的设置。
 卸载：不影响存档（AffectsSavedGames=0），随时可以停用或删除，之后重启游戏。
 同一作者的“文明6性能优化”（不需要加载器）是另一个模组，两者独立，可以一起用。
-说明、实测数据和源码：https://github.com/bingyang1132/civ6-performance
+说明、实测报告和源码：https://github.com/bingyang1132/civ6-performance（实测报告：REPORT.md）
+感谢 利牙菠萝 的赞助。本模组在 Claude（Anthropic 的 AI）的帮助下完成。
 
 English
 -------
@@ -44,13 +46,15 @@ Contents:
 Each part can be switched off in its ini. Logs: Logs\Civ6Perf_GameCore.log, Logs\Civ6Perf_SyncFix.log,
 Civ6DllLoader_Loader.log.
 
-SkipHumanGreatWorks does the same for human players as Civ6BasePlugin_GameCore (GreatWorkOptimizer module) of Civ6DllMods
-(https://github.com/sociometry/Civ6DllMods). With both installed, whichever hooks the address first works; this feature yields and logs it, and
-the other parts work as usual.
+SkipHumanGreatWorks was done before: Civ6BasePlugin_GameCore (GreatWorkOptimizer module) of Civ6DllMods (https://github.com/sociometry/Civ6DllMods)
+already skips this search for human players; this plugin repeats it for players who don't run Civ6DllMods. With both
+installed, whichever hooks the address first works; this feature yields and logs it, and the other parts work as usual.
+New are FastPlotChangedRequirement and the sync table fix.
 Current game build only (Steam 1.0.12.74); on a mismatch the plugins stay inactive and the log says why.
 Multiplayer is untested: every player must run the same plugins with the same settings.
 Uninstall: saves do not depend on it (AffectsSavedGames=0); disable or delete it at any time, then restart the game.
 "Civ6 Performance" by the same author (no loader needed) is a separate mod; they are independent and can be used together.
-Details, measurements and source: https://github.com/bingyang1132/civ6-performance
+Details, measurement report (REPORT.md) and source: https://github.com/bingyang1132/civ6-performance
+Thanks to 利牙菠萝 for sponsoring this work. Made with the help of Claude (Anthropic's AI).
 
 License: MIT (LICENSE.txt).
