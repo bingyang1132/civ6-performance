@@ -11,6 +11,19 @@
 | **文明6性能优化**（仓库根目录 `Civ6Performance/`） | 0.1.0（预发布） | 无，只用 SQL 和 Lua | 大量模组下开局和读档更快、读档页点选不卡；配合和而不同时过回合更快 |
 | **文明6性能优化-可选插件**（`plugins/`） | 0.1.0（预发布） | [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 | 原生插件：后期回合的 GameCore 时间和读档时间大幅缩短 |
 
+**实测（作者录屏，装了两个条目 vs 原版）**
+
+| 阶段 | 原版 | 装了两个条目 | 快了 |
+|---|---:|---:|---:|
+| 读档：点“加载游戏”到出现“继续游戏” | 2 分 15 秒 | **1 分 26 秒** | 37% |
+| 　其中黑屏阶段 | 34 秒 | 21 秒 | |
+| 　其中领袖画面阶段 | 1 分 42 秒 | 1 分 05 秒 | |
+| 后期回合：点“结束回合”到轮到你 | 2 分 49 秒 | **55 秒** | 约 3 倍 |
+| 全程：从主菜单读档到能操作下一回合 | 5 分 22 秒 | **2 分 37 秒** | 一半多 |
+
+同一个第 80 回合存档（和而不同全套 + 百余个模组，巨大地图），i7-11700 / RTX 3060 / 32 GB 内存 / NVMe 固态，各录 1 次。
+原版：两个条目和 Civ6DllMods 都没装。全程里含玩家自己点按钮的几秒。
+
 两个条目互相独立，可以只装一个，也可以一起用。全部实测数字、条件和基线，以及哪些修复是前人做过的、哪些是新的，见
 [实测报告 REPORT.md](REPORT.md)。
 
@@ -247,6 +260,19 @@ This repository holds two Civilization VI mods (two Steam Workshop items) by bin
 |---|---|---|---|
 | **Civ6 Performance** (`Civ6Performance/` at the root) | 0.1.0 (pre-release) | nothing; pure SQL and Lua | faster new-game and save loading with large mod sets, no lag in the Load/Save screens, faster turns with Harmony in Diversity |
 | **Civ6 Performance - Optional Plugins** (`plugins/`) | 0.1.0 (pre-release) | [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 | native plugins: much shorter late-game GameCore turn time and save loading |
+
+**Measured (the author's screen recordings, both items vs. vanilla)**
+
+| Stage | Vanilla | With both items | Faster |
+|---|---:|---:|---:|
+| Loading a save: click Load Game until Continue Game appears | 2 min 15 s | **1 min 26 s** | 37% |
+| - black loading screen | 34 s | 21 s | |
+| - leader screen | 1 min 42 s | 1 min 05 s | |
+| Late-game turn: click End Turn until it is your turn | 2 min 49 s | **55 s** | about 3x |
+| Whole run: from the main menu until you can play the next turn | 5 min 22 s | **2 min 37 s** | over half |
+
+Same turn-80 save (full Harmony in Diversity + about a hundred mods, Huge map), i7-11700 / RTX 3060 / 32 GB RAM / NVMe SSD,
+one recording each. Vanilla: neither item and no Civ6DllMods. The whole run includes a few seconds of the player clicking buttons.
 
 The two items are independent: use either one or both. All measurements with their conditions and baselines, and which fixes were
 done before and which are new: [measurement report REPORT.md](REPORT.md).
