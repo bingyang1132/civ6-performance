@@ -4,6 +4,11 @@
 
 ## 文明6性能优化 / Civ6 Performance
 
+### 0.1.1（2026-12-15）
+
+- 只改了工坊和模组里的说明文字（可选插件现在自带加载器；去掉“预发布”）。游戏里的效果和 0.1.0 完全一样。
+- Description text only (the optional plugins now include the loader; "pre-release" removed). The in-game effect is the same as 0.1.0.
+
 ### 0.1.0（预发布 / pre-release, 2026-12-14）
 
 - 第一版，合并三个已在游戏里验证过的部分：
@@ -18,6 +23,17 @@
 - "No data change" (row order included) was verified for two mod sets only: full Harmony in Diversity and vanilla Gathering Storm. Not tested in multiplayer.
 
 ## 文明6性能优化-可选插件 / Civ6 Performance - Optional Plugins
+
+### 0.1.1（2026-12-15）
+
+- 现在自带 Civ6DllLoader 1.5.5 的薄壳和 runtime（官方原文件，未改动，经加载器作者许可随附）：订阅、启用后开一局，加载器就会自动装好，不用再手动安装。
+  - 为此加了一个游戏内不做任何事的组件（只导入一个文本文件），这样开局时本模组会留在生效的模组列表里，安装加载器的那条数据库语句才会执行。
+  - 手动安装步骤仍保留在说明里，自动安装不成功时可以用。
+  - 两个插件 DLL 与 0.1.0 相同（同一 sha256）。
+- Now includes the Civ6DllLoader 1.5.5 shell and runtime (official files, unchanged, included with the loader author's permission): subscribe, enable, start a game, and the loader installs itself; no manual install needed.
+  - For this the mod gained an in-game component that does nothing (it only imports a text file), so the mod stays in the game's active mod list at game start and the database statement that installs the loader runs.
+  - The manual install steps are still in the description, as a fallback if the automatic install does not work.
+  - The two plugin DLLs are the same as in 0.1.0 (same sha256).
 
 ### 0.1.0（预发布 / pre-release, 2026-12-14）
 

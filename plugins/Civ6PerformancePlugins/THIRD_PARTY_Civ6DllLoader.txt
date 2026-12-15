@@ -1,0 +1,43 @@
+第三方文件说明 / Third-party files: Civ6DllLoader 1.5.5
+=====================================================================
+
+中文
+----
+本模组文件夹里的这两个文件不是本模组作者写的，来自 Civ6DllLoader 1.5.5 的官方发布包，原样未改，
+经加载器作者同意随附：
+
+  Binaries\Win64\GameCore_XP2_Shell_FinalRelease.dll   薄壳（首次安装器）
+    sha256 3a582c18352e37835cbf19ecfc7bb35fe85b8d611b3b8163d007b18e258d6391
+  Binaries\Win64\Civ6DllLoader.runtime.dll         加载器本体
+    sha256 828591a4fe4a2b5a9443fdc66bc8f163caf30395973d80f59f2674692afc438d
+
+来源：https://github.com/sociometry/Civ6DllLoader（Releases 页的 Civ6DllLoader-1.5.5.zip，sha256 814d8f5feb4589bc3529e54fee209bc19a24ef7d3c12bbd2a5442600516c1248，
+两个文件与包内 SHA256SUMS.txt 一致）。
+
+作用：还没装加载器时，Data\Civ6PerformancePlugins_Config.sql 让游戏在开局时加载这个薄壳；薄壳把加载器复制到
+游戏 exe 所在文件夹并改名为 winmm.dll，然后提示重启。装好以后游戏总是加载自己的原版 GameCore，薄壳不再被加载；
+加载器以后按自己的规则自动更新（只换成更新的版本）。
+
+许可：本模组的 MIT 许可（LICENSE.txt）只适用于本模组作者的文件，不适用于这两个文件。这两个文件的权利属于
+Civ6DllLoader 的作者，使用条件以 https://github.com/sociometry/Civ6DllLoader 为准。
+
+English
+-------
+These two files in this mod folder were not written by this mod's author. They come from the official release of
+Civ6DllLoader 1.5.5, unchanged, and are included with the loader author's permission:
+
+  Binaries\Win64\GameCore_XP2_Shell_FinalRelease.dll   shell (first-time installer)
+    sha256 3a582c18352e37835cbf19ecfc7bb35fe85b8d611b3b8163d007b18e258d6391
+  Binaries\Win64\Civ6DllLoader.runtime.dll         the loader itself
+    sha256 828591a4fe4a2b5a9443fdc66bc8f163caf30395973d80f59f2674692afc438d
+
+Source: https://github.com/sociometry/Civ6DllLoader (Civ6DllLoader-1.5.5.zip on the Releases page, sha256 814d8f5feb4589bc3529e54fee209bc19a24ef7d3c12bbd2a5442600516c1248;
+both files match the SHA256SUMS.txt in it).
+
+What they do: while the loader is not installed, Data\Civ6PerformancePlugins_Config.sql makes the game load this shell
+when a game starts; the shell copies the loader into the folder of the game's exe as winmm.dll and asks for a restart.
+Once installed, the game always loads its own GameCore and the shell is not loaded again; the loader updates itself by
+its own rules (only to newer versions).
+
+License: this mod's MIT license (LICENSE.txt) covers only the files of this mod's author, not these two files. They
+belong to the author of Civ6DllLoader; see https://github.com/sociometry/Civ6DllLoader for the terms of use.

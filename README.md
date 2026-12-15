@@ -4,12 +4,12 @@
 
 ## 中文
 
-这个仓库放两个《文明6》模组（两个创意工坊条目），作者 bingyang1132，MIT 许可：
+这个仓库放两个《文明6》模组（两个创意工坊条目），作者 bingyang1132，MIT 许可（第二个条目随附的两个 Civ6DllLoader 文件除外，见下）：
 
 | 条目 | 版本 | 需要 | 作用 |
 |---|---|---|---|
-| **文明6性能优化**（仓库根目录 `Civ6Performance/`） | 0.1.0（预发布） | 无，只用 SQL 和 Lua | 大量模组下开局和读档更快、读档页点选不卡；配合和而不同时过回合更快 |
-| **文明6性能优化-可选插件**（`plugins/`） | 0.1.0（预发布） | [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 | 原生插件：后期回合的 GameCore 时间和读档时间大幅缩短 |
+| **文明6性能优化**（仓库根目录 `Civ6Performance/`） | 0.1.1 | 无，只用 SQL 和 Lua | 大量模组下开局和读档更快、读档页点选不卡；配合和而不同时过回合更快 |
+| **文明6性能优化-可选插件**（`plugins/`） | 0.1.1 | 无需另装：自带 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 | 原生插件：后期回合的 GameCore 时间和读档时间大幅缩短 |
 
 **每项优化的实测效果**（作者的电脑，和而不同全套 + 百余个模组，后期存档第 80 回合左右；开新局和读档页两项是小地图新局）
 
@@ -104,7 +104,7 @@
 #### 安装
 
 - **创意工坊**：订阅后在“额外内容”里启用。
-- **压缩包**：从 [Releases](https://github.com/bingyang1132/civ6-performance/releases) 下载 `Civ6Performance-0.1.0.zip`，把里面的 `Civ6Performance` 文件夹解压到
+- **压缩包**：从 [Releases](https://github.com/bingyang1132/civ6-performance/releases) 下载 `Civ6Performance-0.1.1.zip`，把里面的 `Civ6Performance` 文件夹解压到
   `文档\My Games\Sid Meier's Civilization VI\Mods\`，然后在“额外内容”里启用。
 
 启用或停用后要**完全退出游戏再启动**，读档页的改动才生效（主菜单的界面文件只在启动时加载）；加载加速和 Lua 修复对
@@ -128,9 +128,33 @@
 
 ### 第二个条目：文明6性能优化-可选插件
 
-**需要 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5**（支持 DX11 和 DX12）。请按它发布页的说明
-安装（加载器的代理文件是游戏 exe 目录里的 `winmm.dll`）。本仓库和本条目都不包含、也不分发加载器的任何文件。
-没有加载器时本模组什么都不做。
+**自带加载器 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5**（支持 DX11 和 DX12），订阅即用，不用另外安装。
+
+**默认：自动安装。** 订阅并启用本条目，开一局（新游戏或读档都行）。还没装加载器时，第一次会自动装好并提示重启游戏；
+重启一次即可，以后加载器自动更新。主菜单右上角齿轮面板里的“启用全局插件”和“启用游戏核心插件”两项要勾上。
+已经装过加载器的，什么都不会变。
+
+**随附的两个文件**（加载器作者同意随附，原样未改，来自官方发布包 `Civ6DllLoader-1.5.5.zip`）：
+
+| 文件（模组文件夹 `Binaries\Win64\` 里） | 作用 | sha256 |
+|---|---|---|
+| `GameCore_XP2_Shell_FinalRelease.dll` | 薄壳：只在还没装加载器时被游戏加载一次，把加载器复制到游戏 exe 所在文件夹（改名为 `winmm.dll`）并提示重启 | `3a582c18352e37835cbf19ecfc7bb35fe85b8d611b3b8163d007b18e258d6391` |
+| `Civ6DllLoader.runtime.dll` | 加载器本体 | `828591a4fe4a2b5a9443fdc66bc8f163caf30395973d80f59f2674692afc438d` |
+
+让游戏加载薄壳的是 `Data\Civ6PerformancePlugins_Config.sql`（加载器规定的做法：把风云变幻的 GameCore 指向本模组的薄壳）。
+装好以后加载器总是让游戏加载原版 GameCore，薄壳不再被加载。本仓库的 MIT 许可不适用于这两个文件；来源、版本和 sha256
+也写在模组文件夹的 `THIRD_PARTY_Civ6DllLoader.txt` 里。不随附 `HookAPI.h`、`rva_to_symbol.exe` 等其他文件。
+
+**备用：手动安装加载器**（自动安装没成功时用，比如游戏目录不可写、开局后没有提示重启；只需一次）：
+
+1. 从 [Civ6DllLoader 发布页](https://github.com/sociometry/Civ6DllLoader/releases) 下载 `Civ6DllLoader-1.5.5.zip` 并解压。
+2. 把 `Binaries\Win64\Civ6DllLoader.runtime.dll` 复制到游戏 exe 所在的文件夹（Steam 版：`<游戏目录>\Base\Binaries\Win64Steam\`，
+   Steam 库里右键文明6 →“管理”→“浏览本地文件”可以打开游戏目录），并改名为 `winmm.dll`。
+3. 那里如果有旧版加载器的 `version.dll`，删掉（或改名成 `version_Old.dll`），否则会同时进两份加载器。
+
+自动安装失败时游戏照常运行（只是插件没生效），原因写在 `Logs\Civ6DllLoader_Shell.log`。
+
+**卸载加载器**：先停用本条目（启用着的话，下一局薄壳会把加载器装回来），再点主菜单齿轮面板底部的“卸载加载器”，或直接删掉那个 `winmm.dll`。
 
 #### 做了什么
 
@@ -143,7 +167,7 @@
 | 同上: `Verify` / `Audit` | 0 / 1 | `Verify=N`：前 N 次用原版方式核对；`Audit=1`：每批开始时整表核对一次（几毫秒）。不一致就关闭快速路径，之后全部走原函数。 |
 
 开关在模组文件夹 `Binaries\Win64\Plugins\` 下的 `Civ6Perf_GameCore.ini` 和 `Civ6Perf_SyncFix.ini` 里，每一项都可以单独关闭。
-日志：`Logs\Civ6Perf_GameCore.log`（每回合一行计数）、`Logs\Civ6Perf_SyncFix.log`、`Civ6DllLoader_Loader.log`。
+日志：`Logs\Civ6Perf_GameCore.log`（每回合一行计数）、`Logs\Civ6Perf_SyncFix.log`、`Civ6DllLoader_Loader.log`；自动安装记在 `Logs\Civ6DllLoader_Shell.log`。
 
 #### 与 Civ6DllMods 的关系
 
@@ -190,10 +214,10 @@
 
 #### 安装
 
-1. 按 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 发布页的说明安装加载器 1.5.5。
-2. **创意工坊**：订阅后在“额外内容”里启用。**压缩包**：从 [Releases](https://github.com/bingyang1132/civ6-performance/releases) 下载
-   `Civ6PerformancePlugins-0.1.0.zip`，把 `Civ6PerformancePlugins` 文件夹解压到 `文档\My Games\Sid Meier's Civilization VI\Mods\`，再启用。
-3. **完全退出游戏再启动**（全局插件在游戏启动时加载）。
+1. **创意工坊**：订阅后在“额外内容”里启用。**压缩包**：从 [Releases](https://github.com/bingyang1132/civ6-performance/releases) 下载
+   `Civ6PerformancePlugins-0.1.1.zip`，把 `Civ6PerformancePlugins` 文件夹解压到 `文档\My Games\Sid Meier's Civilization VI\Mods\`，再启用。
+2. 开一局。还没装加载器时会自动装好并提示重启，重启一次即可（自动安装没成功时按本节开头的手动步骤装）。
+3. 已经装过加载器的：**完全退出游戏再启动**（全局插件在游戏启动时加载）。
 
 #### 兼容性、多人游戏、卸载
 
@@ -244,23 +268,26 @@ python devtools\db_diff.py a.sqlite b.sqlite
 ### 致谢
 
 感谢 利牙菠萝 的赞助。本项目在 Claude（Anthropic 的 AI）的帮助下完成。跳过人类巨作搜索这一项最早由
-[Civ6DllMods](https://github.com/sociometry/Civ6DllMods) 的 GreatWorkOptimizer 实现，感谢其作者。
+[Civ6DllMods](https://github.com/sociometry/Civ6DllMods) 的 GreatWorkOptimizer 实现，感谢其作者。感谢
+[Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 的作者同意第二个条目随附加载器。
 
 ### 许可
 
 MIT，见 [LICENSE](LICENSE)。`Civ6Performance/UI/FrontEnd/LoadSaveMenu_Shared.lua` 由游戏原文件改写而来（原文件版权归 Firaxis Games），
-只能用于《文明6》模组。更新日志见 [CHANGELOG.md](CHANGELOG.md)。
+只能用于《文明6》模组。`plugins/Civ6PerformancePlugins/Binaries/Win64/` 里的 `GameCore_XP2_Shell_FinalRelease.dll` 和
+`Civ6DllLoader.runtime.dll` 是 Civ6DllLoader 1.5.5 的原版文件，经其作者同意随附，不在 MIT 许可范围内（见
+`plugins/Civ6PerformancePlugins/THIRD_PARTY_Civ6DllLoader.txt`）。更新日志见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
 ## English
 
-This repository holds two Civilization VI mods (two Steam Workshop items) by bingyang1132, MIT licensed:
+This repository holds two Civilization VI mods (two Steam Workshop items) by bingyang1132, MIT licensed (except the two Civ6DllLoader files bundled with item 2, see below):
 
 | Item | Version | Needs | What it does |
 |---|---|---|---|
-| **Civ6 Performance** (`Civ6Performance/` at the root) | 0.1.0 (pre-release) | nothing; pure SQL and Lua | faster new-game and save loading with large mod sets, no lag in the Load/Save screens, faster turns with Harmony in Diversity |
-| **Civ6 Performance - Optional Plugins** (`plugins/`) | 0.1.0 (pre-release) | [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 | native plugins: much shorter late-game GameCore turn time and save loading |
+| **Civ6 Performance** (`Civ6Performance/` at the root) | 0.1.1 | nothing; pure SQL and Lua | faster new-game and save loading with large mod sets, no lag in the Load/Save screens, faster turns with Harmony in Diversity |
+| **Civ6 Performance - Optional Plugins** (`plugins/`) | 0.1.1 | nothing extra: [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 included | native plugins: much shorter late-game GameCore turn time and save loading |
 
 **Measured gain of each fix** (the author's PC, full Harmony in Diversity + about a hundred mods, late-game save around turn 80;
 the new-game and Load-screen rows are from a small-map new game)
@@ -365,7 +392,7 @@ Turn end (OnGameTurnEnded) 2.9 s -> 1.3 s. Turn 80: plot-property writes 2,197 -
 #### Install
 
 - **Steam Workshop**: subscribe, then enable it in Additional Content.
-- **Zip**: download `Civ6Performance-0.1.0.zip` from [Releases](https://github.com/bingyang1132/civ6-performance/releases), extract the `Civ6Performance` folder into
+- **Zip**: download `Civ6Performance-0.1.1.zip` from [Releases](https://github.com/bingyang1132/civ6-performance/releases), extract the `Civ6Performance` folder into
   `Documents\My Games\Sid Meier's Civilization VI\Mods\` and enable it in Additional Content.
 
 After enabling or disabling, **quit the game completely and start it again** for the Load/Save screen part (front-end UI
@@ -391,9 +418,40 @@ files are loaded at startup). The loading part and the Lua fix work from the nex
 
 ### Item 2: Civ6 Performance - Optional Plugins
 
-**Requires [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5** (DX11 and DX12). Install it as its release page
-says (the loader's proxy is `winmm.dll` in the game's exe folder). Neither this repository nor this item contains or
-redistributes any file of the loader. Without the loader the mod does nothing.
+**The loader, [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5, is included** (DX11 and DX12): subscribe and play,
+nothing else to install.
+
+**Default: automatic install.** Subscribe, enable this item and start a game (new or loaded). If the loader is not installed
+yet, the first game installs it and asks you to restart the game; restart once and that's it, the loader updates itself from
+then on. In the gear panel at the top right of the main menu, "enable global plugins" and "enable GameCore plugins" must be
+ticked. If the loader is already installed, nothing changes.
+
+**The two bundled files** (included with the loader author's permission, unchanged, from the official release package
+`Civ6DllLoader-1.5.5.zip`):
+
+| File (in `Binaries\Win64\` of the mod folder) | What it does | sha256 |
+|---|---|---|
+| `GameCore_XP2_Shell_FinalRelease.dll` | shell: loaded by the game only while the loader is not installed; copies the loader into the folder of the game's exe (as `winmm.dll`) and asks for a restart | `3a582c18352e37835cbf19ecfc7bb35fe85b8d611b3b8163d007b18e258d6391` |
+| `Civ6DllLoader.runtime.dll` | the loader itself | `828591a4fe4a2b5a9443fdc66bc8f163caf30395973d80f59f2674692afc438d` |
+
+`Data\Civ6PerformancePlugins_Config.sql` makes the game load the shell (the loader's documented method: point the Gathering
+Storm GameCore at this mod's shell). Once installed, the loader always makes the game load its own GameCore and the shell is
+not loaded again. This repository's MIT license does not cover these two files; source, version and sha256 are also in
+`THIRD_PARTY_Civ6DllLoader.txt` in the mod folder. `HookAPI.h`, `rva_to_symbol.exe` and the other files of the package are not included.
+
+**Fallback: install the loader by hand** (if the automatic install does not work, for example the game folder is not
+writable and no restart prompt appears; once only):
+
+1. Download `Civ6DllLoader-1.5.5.zip` from the [Civ6DllLoader releases page](https://github.com/sociometry/Civ6DllLoader/releases) and extract it.
+2. Copy `Binaries\Win64\Civ6DllLoader.runtime.dll` into the folder of the game's exe (Steam: `<game folder>\Base\Binaries\Win64Steam\`;
+   right-click Civilization VI in the Steam library → Manage → Browse local files opens the game folder) and rename it to `winmm.dll`.
+3. If that folder has a `version.dll` from an old loader version, delete it (or rename it to `version_Old.dll`); otherwise two loaders start.
+
+If the automatic install fails, the game runs as usual (only the plugins are not active); the reason is in
+`Logs\Civ6DllLoader_Shell.log`.
+
+**To remove the loader**: first disable this item (while it is enabled, the shell installs the loader again in the next game),
+then click "uninstall loader" at the bottom of the main-menu gear panel, or just delete that `winmm.dll`.
 
 #### What it does
 
@@ -407,7 +465,7 @@ redistributes any file of the loader. Without the loader the mod does nothing.
 
 The settings are in `Civ6Perf_GameCore.ini` and `Civ6Perf_SyncFix.ini` under `Binaries\Win64\Plugins\` in the mod folder; each
 feature can be switched off on its own. Logs: `Logs\Civ6Perf_GameCore.log` (one counter line per turn),
-`Logs\Civ6Perf_SyncFix.log`, `Civ6DllLoader_Loader.log`.
+`Logs\Civ6Perf_SyncFix.log`, `Civ6DllLoader_Loader.log`; the automatic install is logged in `Logs\Civ6DllLoader_Shell.log`.
 
 #### Relation to Civ6DllMods
 
@@ -459,11 +517,12 @@ Numbers are from one PC and one save; with fewer mods or a smaller map the gain 
 
 #### Install
 
-1. Install Civ6DllLoader 1.5.5 as its [release page](https://github.com/sociometry/Civ6DllLoader) says.
-2. **Steam Workshop**: subscribe and enable it in Additional Content. **Zip**: download `Civ6PerformancePlugins-0.1.0.zip`
+1. **Steam Workshop**: subscribe and enable it in Additional Content. **Zip**: download `Civ6PerformancePlugins-0.1.1.zip`
    from [Releases](https://github.com/bingyang1132/civ6-performance/releases), extract the `Civ6PerformancePlugins` folder into
    `Documents\My Games\Sid Meier's Civilization VI\Mods\` and enable it.
-3. **Quit the game completely and start it again** (the Global plugin is loaded at game start).
+2. Start a game. If the loader is not installed yet, it installs itself and asks for a restart; restart once (if the
+   automatic install does not work, use the manual steps at the start of this section).
+3. Loader already installed: **quit the game completely and start it again** (the Global plugin is loaded at game start).
 
 #### Compatibility, multiplayer, uninstall
 
@@ -499,8 +558,12 @@ Give the game folder with `--game` or the `CIV6_GAME_DIR` environment variable.
 
 Thanks to 利牙菠萝 for sponsoring this work. Made with the help of Claude (Anthropic's AI). Skipping the human great-work
 search was first done by the GreatWorkOptimizer of [Civ6DllMods](https://github.com/sociometry/Civ6DllMods); thanks to its author.
+Thanks to the author of [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) for allowing item 2 to include the loader.
 
 ### License
 
 MIT, see [LICENSE](LICENSE). `Civ6Performance/UI/FrontEnd/LoadSaveMenu_Shared.lua` is a modified copy of a game file (the original is
-copyright Firaxis Games) and is meant for use as a Civilization VI mod only. Changelog: [CHANGELOG.md](CHANGELOG.md).
+copyright Firaxis Games) and is meant for use as a Civilization VI mod only. `GameCore_XP2_Shell_FinalRelease.dll` and
+`Civ6DllLoader.runtime.dll` in `plugins/Civ6PerformancePlugins/Binaries/Win64/` are the original Civ6DllLoader 1.5.5 files, included
+with their author's permission and not covered by the MIT license (see `plugins/Civ6PerformancePlugins/THIRD_PARTY_Civ6DllLoader.txt`).
+Changelog: [CHANGELOG.md](CHANGELOG.md).

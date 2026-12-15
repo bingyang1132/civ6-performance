@@ -1,4 +1,4 @@
-# 文明6性能优化-可选插件 / Civ6 Performance - Optional Plugins 0.1.0：源码 / source
+# 文明6性能优化-可选插件 / Civ6 Performance - Optional Plugins 0.1.1：源码 / source
 
 [中文](#中文) | [English](#english)
 
@@ -9,7 +9,7 @@
 
 | 目录 | 内容 |
 |---|---|
-| `Civ6PerformancePlugins/` | 发布的模组文件夹（和创意工坊、压缩包里的一样）：modinfo、两个 DLL、两个 ini、`SHA256SUMS.txt` |
+| `Civ6PerformancePlugins/` | 发布的模组文件夹（和创意工坊、压缩包里的一样）：modinfo、两个插件 DLL、两个 ini、`SHA256SUMS.txt`；另有随附的 Civ6DllLoader 1.5.5 薄壳和加载器本体（`Binaries/Win64/`，原样，经加载器作者同意，不在本仓库的 MIT 许可内，见 `THIRD_PARTY_Civ6DllLoader.txt`）和首次安装用的 `Data/Civ6PerformancePlugins_Config.sql` |
 | `GameCore/src/` | `Civ6Perf_GameCore.dll`（GameCore 插件，每局加载）：SkipHumanGreatWorks、FastPlotChangedRequirement |
 | `GameCore/test/` | 离线测试：假加载器 + 假内存映像，不运行游戏代码 |
 | `GameCore/tools/verify_targets.py` | 按 `src/AggrTargets.h` 逐字节核对 `GameCore_XP2_FinalRelease.dll`（只读）；装了 capstone 时还做反汇编检查 |
@@ -61,7 +61,7 @@ Source, offline tests and address-check scripts of the two Civ6DllLoader plugins
 
 | Folder | Contents |
 |---|---|
-| `Civ6PerformancePlugins/` | the released mod folder (same as on the Workshop and in the zip): modinfo, both DLLs, both ini files, `SHA256SUMS.txt` |
+| `Civ6PerformancePlugins/` | the released mod folder (same as on the Workshop and in the zip): modinfo, both plugin DLLs, both ini files, `SHA256SUMS.txt`; plus the bundled shell and loader of Civ6DllLoader 1.5.5 (`Binaries/Win64/`, unchanged, with the loader author's permission, not covered by this repository's MIT license, see `THIRD_PARTY_Civ6DllLoader.txt`) and `Data/Civ6PerformancePlugins_Config.sql` for the first-time install |
 | `GameCore/src/` | `Civ6Perf_GameCore.dll` (GameCore plugin, loaded per game): SkipHumanGreatWorks, FastPlotChangedRequirement |
 | `GameCore/test/` | offline test: fake loader and fake memory image, no game code runs |
 | `GameCore/tools/verify_targets.py` | checks `GameCore_XP2_FinalRelease.dll` byte by byte against `src/AggrTargets.h` (read only); disassembly checks when capstone is installed |

@@ -1,4 +1,4 @@
-文明6性能优化 / Civ6 Performance   0.1.0（预发布 / pre-release）
+文明6性能优化 / Civ6 Performance   0.1.1
 =====================================================================
 
 中文
@@ -13,7 +13,7 @@
   2. 读档/存档页点选存档不再卡顿；存档列出已卸载模组时允许点“加载”（原版没有反应）。
   3. 和而不同（Harmony in Diversity）Lua 修复：BinaryCompress 只写真正变化的地块属性位，过回合更快，
      最终地块属性与原函数相同。没有和而不同时什么都不做（Lua.log 里一行 CIV6PERF_LUAFIX ... skipped）。
-不需要 DLL 加载器。需要 Civ6DllLoader 的原生插件优化在另一个模组“文明6性能优化-可选插件”，两者独立。
+不需要 DLL 加载器。原生插件优化在另一个模组“文明6性能优化-可选插件”（自带加载器 Civ6DllLoader，订阅即用），两者独立。
 卸载：不影响存档（AffectsSavedGames=0），随时可以停用或删除。
 说明、实测数据和源码：https://github.com/bingyang1132/civ6-performance
 
@@ -32,8 +32,8 @@ What it does:
   3. Harmony in Diversity Lua fix: BinaryCompress writes only the plot-property bits that change (faster turns); final
      plot properties are the same as with the original. Does nothing without Harmony in Diversity (one
      CIV6PERF_LUAFIX ... skipped line in Lua.log).
-No DLL loader needed. Native-plugin optimizations that need Civ6DllLoader are the separate mod "Civ6 Performance - Optional Plugins";
-the two are independent.
+No DLL loader needed. Native-plugin optimizations are the separate mod "Civ6 Performance - Optional Plugins" (loader Civ6DllLoader
+included, just subscribe); the two are independent.
 Uninstall: saves do not depend on it (AffectsSavedGames=0); disable or delete it at any time.
 Details, measurements and source: https://github.com/bingyang1132/civ6-performance
 
