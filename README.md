@@ -224,6 +224,8 @@
 - **只支持当前游戏版本**（Steam 1.0.12.74，风云变幻规则）。插件挂钩前逐字节核对要用到的每个地址；版本不符时拒绝生效，
   日志写明原因。
 - **多人游戏没有测试过**：所有玩家必须使用同样的插件和同样的设置。
+- **与老式 DLL 模组不兼容**：c6se 等模组通过改 `GameCores` 表让游戏加载它们自己的整份 GameCore（例如工坊的“四环上人口” Workable 4th Ring）。加载器装好后，只要有游戏核心插件启用，开局时就直接加载原版 GameCore，这类模组不会被加载（`Civ6DllLoader_Loader.log`：`LoadDLL: N GameCore plugin candidate(s), taking over`）。
+- **和 Civ6DllLoader 框架下的其他插件兼容**：老式 DLL 模组各自替换整份 GameCore，彼此不能同开；Civ6DllLoader 加载原版 GameCore，再把各个插件一起装进去，解决了这个问题。两个插件挂同一个地址时只有一个生效，本插件会在日志里写明。四环可以用 [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 的 `recipes/GameCore/FourRing`，能和本条目同时启用。
 - `AffectsSavedGames=0`：存档不依赖本模组。随时可以停用或删除，之后重启游戏。
 - 源码、构建和离线测试见 [plugins/README.md](plugins/README.md)。
 
@@ -529,6 +531,8 @@ Numbers are from one PC and one save; with fewer mods or a smaller map the gain 
 - **Current game build only** (Steam 1.0.12.74, Gathering Storm rules). Before hooking, the plugins check the bytes at every
   address they use; on a mismatch they refuse to activate and the log says why.
 - **Multiplayer is untested**: every player must run the same plugins with the same settings.
+- **Not compatible with old-style DLL mods**: c6se mods and similar change the `GameCores` table so that the game loads their own whole GameCore (for example Workable 4th Ring on the Workshop). Once the loader is installed and any GameCore plugin is enabled, the original GameCore is loaded when a game starts, so those mods are not loaded (`Civ6DllLoader_Loader.log`: `LoadDLL: N GameCore plugin candidate(s), taking over`).
+- **Compatible with other Civ6DllLoader plugins**: old-style DLL mods each replace the whole GameCore and cannot be used together; Civ6DllLoader loads the original GameCore and installs all plugins into it, which solves this. If two plugins hook the same address only one takes effect, and this plugin says so in its log. For four rings use `recipes/GameCore/FourRing` in [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods); it can be enabled together with this item.
 - `AffectsSavedGames=0`: saves do not depend on this mod. Disable or delete it at any time, then restart the game.
 - Source, build and offline tests: [plugins/README.md](plugins/README.md).
 
