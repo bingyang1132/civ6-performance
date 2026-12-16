@@ -4,7 +4,7 @@
 
 ## 中文
 
-这个仓库放两个《文明6》模组（两个创意工坊条目），作者 bingyang1132，MIT 许可（第二个条目随附的两个 Civ6DllLoader 文件除外，见下）：
+这个仓库是文明6性能优化mod的源码，包含两个创意工坊条目。MIT 许可（第二个条目随附的两个 Civ6DllLoader 文件除外，见下）：
 
 | 条目 | 版本 | 需要 | 作用 |
 |---|---|---|---|
@@ -267,7 +267,7 @@ python devtools\db_diff.py a.sqlite b.sqlite
 
 ### 致谢
 
-感谢 利牙菠萝 的赞助。本项目在 Claude（Anthropic 的 AI）的帮助下完成。跳过人类巨作搜索这一项最早由
+感谢 利牙菠萝 的赞助。本项目在 Claude 的帮助下完成。跳过人类巨作搜索这一项最早由
 [Civ6DllMods](https://github.com/sociometry/Civ6DllMods) 的 GreatWorkOptimizer 实现，感谢其作者。感谢
 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 的作者同意第二个条目随附加载器。
 
@@ -282,7 +282,7 @@ MIT，见 [LICENSE](LICENSE)。`Civ6Performance/UI/FrontEnd/LoadSaveMenu_Shared.
 
 ## English
 
-This repository holds two Civilization VI mods (two Steam Workshop items) by bingyang1132, MIT licensed (except the two Civ6DllLoader files bundled with item 2, see below):
+This repository holds two Civilization VI performance improvement mods (two Steam Workshop items), MIT licensed (except the two Civ6DllLoader files bundled with item 2, see below):
 
 | Item | Version | Needs | What it does |
 |---|---|---|---|
@@ -556,7 +556,7 @@ Give the game folder with `--game` or the `CIV6_GAME_DIR` environment variable.
 
 ### Thanks
 
-Thanks to 利牙菠萝 for sponsoring this work. Made with the help of Claude (Anthropic's AI). Skipping the human great-work
+Thanks to 利牙菠萝 for sponsoring this work. Made with the help of Claude. Skipping the human great-work
 search was first done by the GreatWorkOptimizer of [Civ6DllMods](https://github.com/sociometry/Civ6DllMods); thanks to its author.
 Thanks to the author of [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) for allowing item 2 to include the loader.
 
