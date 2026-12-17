@@ -145,14 +145,28 @@
 装好以后加载器总是让游戏加载原版 GameCore，薄壳不再被加载。本仓库的 MIT 许可不适用于这两个文件；来源、版本和 sha256
 也写在模组文件夹的 `THIRD_PARTY_Civ6DllLoader.txt` 里。不随附 `HookAPI.h`、`rva_to_symbol.exe` 等其他文件。
 
-**备用：手动安装加载器**（自动安装没成功时用，比如游戏目录不可写、开局后没有提示重启；只需一次）：
+**自动安装没成功时**（正常情况：开局加载时弹出“Civ6 DLL Loader 已安装，点击确定立即重启游戏”，重启后主菜单右上角出现齿轮按钮）：
 
-1. 从 [Civ6DllLoader 发布页](https://github.com/sociometry/Civ6DllLoader/releases) 下载 `Civ6DllLoader-1.5.5.zip` 并解压。
-2. 把 `Binaries\Win64\Civ6DllLoader.runtime.dll` 复制到游戏 exe 所在的文件夹（Steam 版：`<游戏目录>\Base\Binaries\Win64Steam\`，
-   Steam 库里右键文明6 →“管理”→“浏览本地文件”可以打开游戏目录），并改名为 `winmm.dll`。
+**有条件的话，强烈建议使用能读写本机文件的 AI agent（比如 DeepSeek 等，花不到一块钱）：把本页面链接发给它，让它按下面的清单排查，或者直接让它手动安装。这样能解决 99% 以上的问题。**
+
+按顺序排查：
+
+1. 游戏开着时订阅或启用的：完全退出游戏，重新启动，再开一局（启用模组后要重启一次游戏才生效）。
+2. 规则要是风云变幻。
+3. 停用其他替换游戏核心的模组（c6se 这类老式 DLL 模组，比如“四环上人口”）：它们占了同一个位置，薄壳就不会被加载。
+4. 加载器目前只支持 Steam 版。
+5. 游戏装在 C 盘时，游戏目录可能没有写入权限，可以把游戏迁移到 C 盘之外（Steam 库里右键文明6 →“属性”→“已安装文件”→“移动安装文件夹”）。
+6. 看 `Logs\Civ6DllLoader_Shell.log`：没有这个文件，说明薄壳没被加载（看第 1–3 条）；有 `failed` 或 `Loader missing`，说明写文件失败，同一行写着原因（`err=5` 是没有写入权限，看第 5 条）。自动安装失败时游戏照常运行，只是插件没生效。
+7. 装好了但插件没生效：本条目要保持启用，齿轮面板里“启用全局插件”和“启用游戏核心插件”两项都要勾上。
+
+**手动安装加载器**（以上都不行时用；只需一次）：
+
+1. 在本条目的文件夹里找到 `Binaries\Win64\Civ6DllLoader.runtime.dll`（创意工坊：Steam 库文件夹里的
+   `steamapps\workshop\content\289070\3856548507\`；压缩包：`Mods\Civ6PerformancePlugins\`）。
+2. 复制到游戏 exe 所在的文件夹（Steam 版：`<游戏目录>\Base\Binaries\Win64Steam\`，Steam 库里右键文明6 →“管理”→“浏览本地文件”
+   可以打开游戏目录），并改名为 `winmm.dll`。
 3. 那里如果有旧版加载器的 `version.dll`，删掉（或改名成 `version_Old.dll`），否则会同时进两份加载器。
-
-自动安装失败时游戏照常运行（只是插件没生效），原因写在 `Logs\Civ6DllLoader_Shell.log`。
+4. 启动游戏，主菜单右上角出现齿轮按钮就装好了。
 
 **卸载加载器**：先停用本条目（启用着的话，下一局薄壳会把加载器装回来），再点主菜单齿轮面板底部的“卸载加载器”，或直接删掉那个 `winmm.dll`。
 
@@ -216,7 +230,7 @@
 
 1. **创意工坊**：订阅后在“额外内容”里启用。**压缩包**：从 [Releases](https://github.com/bingyang1132/civ6-performance/releases) 下载
    `Civ6PerformancePlugins-0.1.1.zip`，把 `Civ6PerformancePlugins` 文件夹解压到 `文档\My Games\Sid Meier's Civilization VI\Mods\`，再启用。
-2. 开一局。还没装加载器时会自动装好并提示重启，重启一次即可（自动安装没成功时按本节开头的手动步骤装）。
+2. 开一局。还没装加载器时会自动装好并提示重启，重启一次即可（自动安装没成功时按本节开头的排查清单处理）。
 3. 已经装过加载器的：**完全退出游戏再启动**（全局插件在游戏启动时加载）。
 
 #### 兼容性、多人游戏、卸载
@@ -441,16 +455,37 @@ Storm GameCore at this mod's shell). Once installed, the loader always makes the
 not loaded again. This repository's MIT license does not cover these two files; source, version and sha256 are also in
 `THIRD_PARTY_Civ6DllLoader.txt` in the mod folder. `HookAPI.h`, `rva_to_symbol.exe` and the other files of the package are not included.
 
-**Fallback: install the loader by hand** (if the automatic install does not work, for example the game folder is not
-writable and no restart prompt appears; once only):
+**If the automatic install did not work** (normally, while the game loads, a window says "Civ6 DLL Loader installed. Click OK
+to restart the game now.", and after the restart a gear button appears at the top right of the main menu):
 
-1. Download `Civ6DllLoader-1.5.5.zip` from the [Civ6DllLoader releases page](https://github.com/sociometry/Civ6DllLoader/releases) and extract it.
-2. Copy `Binaries\Win64\Civ6DllLoader.runtime.dll` into the folder of the game's exe (Steam: `<game folder>\Base\Binaries\Win64Steam\`;
-   right-click Civilization VI in the Steam library → Manage → Browse local files opens the game folder) and rename it to `winmm.dll`.
+**If you can, we strongly recommend an AI agent that can read and write files on your PC (for example one using DeepSeek; it
+costs only a few cents): give it the link to this page and let it work through the checklist below, or let it do the manual
+install. This solves more than 99% of problems.**
+
+Check in this order:
+
+1. Subscribed or enabled while the game was running: quit the game completely, start it again, then start a game (a newly
+   enabled mod takes effect only after one game restart).
+2. The ruleset must be Gathering Storm.
+3. Disable other mods that replace the GameCore (old-style DLL mods such as c6se mods, e.g. Workable 4th Ring): they take the
+   same slot, so the shell is never loaded.
+4. The loader currently supports the Steam version only.
+5. If the game is on drive C, its folder may not be writable; move the game off drive C (Steam library → right-click Civilization VI →
+   Properties → Installed Files → Move install folder).
+6. Read `Logs\Civ6DllLoader_Shell.log`: if it does not exist, the shell was never loaded (see 1–3); if it says `failed` or
+   `Loader missing`, writing the file failed and the same line gives the reason (`err=5` means no write permission, see 5). When the
+   automatic install fails the game runs as usual, only the plugins are not active.
+7. Installed, but the plugins do nothing: keep this item enabled, and tick both "enable global plugins" and "enable GameCore
+   plugins" in the gear panel.
+
+**Install the loader by hand** (if none of the above helps; once only):
+
+1. Find `Binaries\Win64\Civ6DllLoader.runtime.dll` in this item's folder (Workshop: `steamapps\workshop\content\289070\3856548507\`
+   in your Steam library folder; zip: `Mods\Civ6PerformancePlugins\`).
+2. Copy it into the folder of the game's exe (Steam: `<game folder>\Base\Binaries\Win64Steam\`; right-click Civilization VI in
+   the Steam library → Manage → Browse local files opens the game folder) and rename it to `winmm.dll`.
 3. If that folder has a `version.dll` from an old loader version, delete it (or rename it to `version_Old.dll`); otherwise two loaders start.
-
-If the automatic install fails, the game runs as usual (only the plugins are not active); the reason is in
-`Logs\Civ6DllLoader_Shell.log`.
+4. Start the game; a gear button at the top right of the main menu means it is installed.
 
 **To remove the loader**: first disable this item (while it is enabled, the shell installs the loader again in the next game),
 then click "uninstall loader" at the bottom of the main-menu gear panel, or just delete that `winmm.dll`.
@@ -523,7 +558,7 @@ Numbers are from one PC and one save; with fewer mods or a smaller map the gain 
    from [Releases](https://github.com/bingyang1132/civ6-performance/releases), extract the `Civ6PerformancePlugins` folder into
    `Documents\My Games\Sid Meier's Civilization VI\Mods\` and enable it.
 2. Start a game. If the loader is not installed yet, it installs itself and asks for a restart; restart once (if the
-   automatic install does not work, use the manual steps at the start of this section).
+   automatic install does not work, follow the checklist at the start of this section).
 3. Loader already installed: **quit the game completely and start it again** (the Global plugin is loaded at game start).
 
 #### Compatibility, multiplayer, uninstall

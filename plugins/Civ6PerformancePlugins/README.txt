@@ -11,9 +11,22 @@
 然后在游戏的“额外内容”里启用，开一局（新游戏或读档都行）。第一次会自动装好加载器并提示重启；重启一次即可，
 以后加载器自动更新。主菜单右上角齿轮面板里的“启用全局插件”和“启用游戏核心插件”两项要勾上。
 已经装过加载器的（主菜单右上角有齿轮按钮），启用后完全退出游戏再启动即可。
-自动安装没成功时（比如游戏目录不可写，开局后没有提示重启），按 https://github.com/bingyang1132/civ6-performance 上的手动步骤装：
-从 https://github.com/sociometry/Civ6DllLoader/releases 下载 Civ6DllLoader-1.5.5.zip，把其中的 Binaries\Win64\Civ6DllLoader.runtime.dll
-复制到游戏的 Base\Binaries\Win64Steam\ 文件夹，改名为 winmm.dll；那里如果有旧版加载器的 version.dll，删掉。
+自动安装没成功时（开局后没有弹出“已安装，点击确定立即重启游戏”，重启后主菜单也没有齿轮按钮）：
+有条件的话，强烈建议使用能读写本机文件的 AI agent（比如 DeepSeek 等，花不到一块钱）：把这个文件或创意工坊页面发给它，
+让它按下面的清单排查，或者直接让它手动安装。这样能解决 99% 以上的问题。
+按顺序排查：
+  1. 游戏开着时订阅或启用的：完全退出游戏，重新启动，再开一局（启用模组后要重启一次游戏才生效）。
+  2. 规则要是风云变幻。
+  3. 停用其他替换游戏核心的模组（c6se 这类老式 DLL 模组，比如“四环上人口”），它们会让自动安装不触发。
+  4. 加载器目前只支持 Steam 版。
+  5. 游戏装在 C 盘时，游戏目录可能没有写入权限，可以把游戏迁移到 C 盘之外
+     （Steam 库里右键文明6 →“属性”→“已安装文件”→“移动安装文件夹”）。
+  6. 看 Logs\Civ6DllLoader_Shell.log：没有这个文件，说明安装程序没被加载（看第 1–3 条）；有 failed 或 Loader missing，
+     说明写文件失败，同一行写着原因（err=5 是没有写入权限，看第 5 条）。
+  7. 装好了但插件没生效：本模组要保持启用，齿轮面板里“启用全局插件”和“启用游戏核心插件”两项都要勾上。
+都不行就手动安装（只需一次）：把本模组文件夹里的 Binaries\Win64\Civ6DllLoader.runtime.dll 复制到游戏的
+Base\Binaries\Win64Steam\ 文件夹（Steam 库里右键文明6 →“管理”→“浏览本地文件”可以打开游戏目录），改名为 winmm.dll；
+那里如果有旧版加载器的 version.dll，删掉。启动游戏，主菜单右上角出现齿轮按钮就装好了。
 卸载加载器：先停用本模组（启用着的话，下一局会把加载器装回来），再点主菜单齿轮面板里的“卸载加载器”，或删掉那个 winmm.dll。
 
 内容：
@@ -50,10 +63,27 @@ then enable it in Additional Content and start a game (new or loaded). The first
 asks for a restart; restart once and that's it, the loader updates itself from then on. In the gear panel at the top right
 of the main menu, "enable global plugins" and "enable GameCore plugins" must be ticked.
 If the loader is already installed (gear button at the top right of the main menu), just quit and restart the game after enabling.
-If the automatic install does not work (for example the game folder is not writable, and no restart prompt appears),
-install it by hand as described on https://github.com/bingyang1132/civ6-performance: download Civ6DllLoader-1.5.5.zip from https://github.com/sociometry/Civ6DllLoader/releases,
-copy its Binaries\Win64\Civ6DllLoader.runtime.dll into the game's Base\Binaries\Win64Steam\ folder and rename it to
-winmm.dll; if a version.dll from an old loader version is there, delete it.
+If the automatic install did not work (no "installed, click OK to restart" window, and no gear button in the main menu after
+a restart): if you can, we strongly recommend an AI agent that can read and write files on your PC (for example one using
+DeepSeek; it costs only a few cents). Give it this file or the Workshop page and let it work through the checklist below,
+or let it do the manual install. This solves more than 99% of problems.
+Check in this order:
+  1. Subscribed or enabled while the game was running: quit the game completely, start it again, then start a game
+     (a newly enabled mod takes effect only after one game restart).
+  2. The ruleset must be Gathering Storm.
+  3. Disable other mods that replace the GameCore (old-style DLL mods such as c6se mods, e.g. Workable 4th Ring); they stop
+     the automatic install from starting.
+  4. The loader currently supports the Steam version only.
+  5. If the game is on drive C, its folder may not be writable; move the game off drive C
+     (Steam library → right-click Civilization VI → Properties → Installed Files → Move install folder).
+  6. Read Logs\Civ6DllLoader_Shell.log: if it does not exist, the installer was never loaded (see 1-3); if it says failed or
+     Loader missing, writing the file failed and the same line gives the reason (err=5 means no write permission, see 5).
+  7. Installed, but the plugins do nothing: keep this mod enabled and tick both "enable global plugins" and
+     "enable GameCore plugins" in the gear panel.
+If nothing helps, install it by hand (once only): copy Binaries\Win64\Civ6DllLoader.runtime.dll from this mod's folder
+into the game's Base\Binaries\Win64Steam\ folder (right-click Civilization VI in the Steam library → Manage → Browse
+local files opens the game folder) and rename it to winmm.dll; if a version.dll from an old loader version is there,
+delete it. Start the game; a gear button at the top right of the main menu means it is installed.
 To remove the loader: first disable this mod (while it is enabled, the next game installs the loader again), then click
 "uninstall loader" in the main-menu gear panel, or delete that winmm.dll.
 
