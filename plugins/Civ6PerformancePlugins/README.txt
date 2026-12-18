@@ -17,7 +17,7 @@
 按顺序排查：
   1. 游戏开着时订阅或启用的：完全退出游戏，重新启动，再开一局（启用模组后要重启一次游戏才生效）。
   2. 规则要是风云变幻。
-  3. 停用其他替换游戏核心的模组（c6se 这类老式 DLL 模组，比如“四环上人口”），它们会让自动安装不触发。
+  3. 停用其他替换游戏核心的模组（不基于 Civ6DllLoader 的 DLL 模组），它们会让自动安装不触发。
   4. 加载器目前只支持 Steam 版。
   5. 游戏装在 C 盘时，游戏目录可能没有写入权限，可以把游戏迁移到 C 盘之外
      （Steam 库里右键文明6 →“属性”→“已安装文件”→“移动安装文件夹”）。
@@ -71,7 +71,7 @@ Check in this order:
   1. Subscribed or enabled while the game was running: quit the game completely, start it again, then start a game
      (a newly enabled mod takes effect only after one game restart).
   2. The ruleset must be Gathering Storm.
-  3. Disable other mods that replace the GameCore (old-style DLL mods such as c6se mods, e.g. Workable 4th Ring); they stop
+  3. Disable other mods that replace the GameCore (DLL mods that do not use Civ6DllLoader); they stop
      the automatic install from starting.
   4. The loader currently supports the Steam version only.
   5. If the game is on drive C, its folder may not be writable; move the game off drive C

@@ -153,7 +153,7 @@
 
 1. 游戏开着时订阅或启用的：完全退出游戏，重新启动，再开一局（启用模组后要重启一次游戏才生效）。
 2. 规则要是风云变幻。
-3. 停用其他替换游戏核心的模组（c6se 这类老式 DLL 模组，比如“四环上人口”）：它们占了同一个位置，薄壳就不会被加载。
+3. 停用其他替换游戏核心的模组（不基于 Civ6DllLoader 的 DLL 模组）：它们占了同一个位置，薄壳就不会被加载。
 4. 加载器目前只支持 Steam 版。
 5. 游戏装在 C 盘时，游戏目录可能没有写入权限，可以把游戏迁移到 C 盘之外（Steam 库里右键文明6 →“属性”→“已安装文件”→“移动安装文件夹”）。
 6. 看 `Logs\Civ6DllLoader_Shell.log`：没有这个文件，说明薄壳没被加载（看第 1–3 条）；有 `failed` 或 `Loader missing`，说明写文件失败，同一行写着原因（`err=5` 是没有写入权限，看第 5 条）。自动安装失败时游戏照常运行，只是插件没生效。
@@ -238,8 +238,8 @@
 - **只支持当前游戏版本**（Steam 1.0.12.74，风云变幻规则）。插件挂钩前逐字节核对要用到的每个地址；版本不符时拒绝生效，
   日志写明原因。
 - **多人游戏没有测试过**：所有玩家必须使用同样的插件和同样的设置。
-- **与老式 DLL 模组不兼容**：c6se 等模组通过改 `GameCores` 表让游戏加载它们自己的整份 GameCore（例如工坊的“四环上人口” Workable 4th Ring）。加载器装好后，只要有游戏核心插件启用，开局时就直接加载原版 GameCore，这类模组不会被加载（`Civ6DllLoader_Loader.log`：`LoadDLL: N GameCore plugin candidate(s), taking over`）。
-- **和 Civ6DllLoader 框架下的其他插件兼容**：老式 DLL 模组各自替换整份 GameCore，彼此不能同开；Civ6DllLoader 加载原版 GameCore，再把各个插件一起装进去，解决了这个问题。两个插件挂同一个地址时只有一个生效，本插件会在日志里写明。想要四环或政策卡掉卡修复，可以用新框架下的兼容版 [城市范围扩展（兼容版）](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527441)（源码：<https://github.com/bingyang1132/civ6-expanded-city-range>） 和 [政策卡掉卡修复（兼容版）](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527645)（源码：<https://github.com/bingyang1132/civ6-policy-expiry-fix>），能和本条目同时启用。
+- **不能和替换游戏核心的 DLL 模组同时使用**：c6se 等模组通过改 `GameCores` 表让游戏加载它们自己的整份 GameCore。加载器装好后，只要有游戏核心插件启用，开局时就直接加载原版 GameCore，这类模组不会被加载（`Civ6DllLoader_Loader.log`：`LoadDLL: N GameCore plugin candidate(s), taking over`）。
+- **和 Civ6DllLoader 框架下的其他插件兼容**：替换游戏核心的 DLL 模组各自加载自己的整份 GameCore，彼此不能同开；Civ6DllLoader 加载原版 GameCore，再把各个插件一起装进去，解决了这个问题。两个插件挂同一个地址时只有一个生效，本插件会在日志里写明。想要四环或政策卡掉卡修复，可以用 Civ6DllLoader 框架下的兼容版 [城市范围扩展（兼容版）](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527441)（源码：<https://github.com/bingyang1132/civ6-expanded-city-range>） 和 [政策卡掉卡修复（兼容版）](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527645)（源码：<https://github.com/bingyang1132/civ6-policy-expiry-fix>），能和本条目同时启用。
 - `AffectsSavedGames=0`：存档不依赖本模组。随时可以停用或删除，之后重启游戏。
 - 源码、构建和离线测试见 [plugins/README.md](plugins/README.md)。
 
@@ -467,7 +467,7 @@ Check in this order:
 1. Subscribed or enabled while the game was running: quit the game completely, start it again, then start a game (a newly
    enabled mod takes effect only after one game restart).
 2. The ruleset must be Gathering Storm.
-3. Disable other mods that replace the GameCore (old-style DLL mods such as c6se mods, e.g. Workable 4th Ring): they take the
+3. Disable other mods that replace the GameCore (DLL mods that do not use Civ6DllLoader): they take the
    same slot, so the shell is never loaded.
 4. The loader currently supports the Steam version only.
 5. If the game is on drive C, its folder may not be writable; move the game off drive C (Steam library → right-click Civilization VI →
@@ -566,8 +566,8 @@ Numbers are from one PC and one save; with fewer mods or a smaller map the gain 
 - **Current game build only** (Steam 1.0.12.74, Gathering Storm rules). Before hooking, the plugins check the bytes at every
   address they use; on a mismatch they refuse to activate and the log says why.
 - **Multiplayer is untested**: every player must run the same plugins with the same settings.
-- **Not compatible with old-style DLL mods**: c6se mods and similar change the `GameCores` table so that the game loads their own whole GameCore (for example Workable 4th Ring on the Workshop). Once the loader is installed and any GameCore plugin is enabled, the original GameCore is loaded when a game starts, so those mods are not loaded (`Civ6DllLoader_Loader.log`: `LoadDLL: N GameCore plugin candidate(s), taking over`).
-- **Compatible with other Civ6DllLoader plugins**: old-style DLL mods each replace the whole GameCore and cannot be used together; Civ6DllLoader loads the original GameCore and installs all plugins into it, which solves this. If two plugins hook the same address only one takes effect, and this plugin says so in its log. For four rings or the policy-card expiry fix, use the compatible versions for the new framework, [Expanded City Range (Compatible)](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527441) (source: <https://github.com/bingyang1132/civ6-expanded-city-range>) and [Policy Card Expiry Fix (Compatible)](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527645) (source: <https://github.com/bingyang1132/civ6-policy-expiry-fix>); they can be enabled together with this item.
+- **Cannot be used together with DLL mods that replace the GameCore**: c6se mods and similar change the `GameCores` table so that the game loads their own whole GameCore. Once the loader is installed and any GameCore plugin is enabled, the original GameCore is loaded when a game starts, so those mods are not loaded (`Civ6DllLoader_Loader.log`: `LoadDLL: N GameCore plugin candidate(s), taking over`).
+- **Compatible with other Civ6DllLoader plugins**: DLL mods that replace the GameCore each load their own whole GameCore and cannot be used together; Civ6DllLoader loads the original GameCore and installs all plugins into it, which solves this. If two plugins hook the same address only one takes effect, and this plugin says so in its log. For four rings or the policy-card expiry fix, use the compatible versions for the Civ6DllLoader framework, [Expanded City Range (Compatible)](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527441) (source: <https://github.com/bingyang1132/civ6-expanded-city-range>) and [Policy Card Expiry Fix (Compatible)](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527645) (source: <https://github.com/bingyang1132/civ6-policy-expiry-fix>); they can be enabled together with this item.
 - `AffectsSavedGames=0`: saves do not depend on this mod. Disable or delete it at any time, then restart the game.
 - Source, build and offline tests: [plugins/README.md](plugins/README.md).
 
