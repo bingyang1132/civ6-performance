@@ -20,8 +20,8 @@
 | | 读档页点选一个存档（新） | 1.3–1.5 s | **0.12–0.39 s** |
 | | 人类回合开始的和而不同 Lua（Lua 修复，新） | 15.1 s | **5.7 s** |
 | 文明6性能优化-可选插件 | 每回合替人类跑的巨作搜索（跳过，Civ6DllMods 已做过） | 94–160 s | **0 s** |
-| | 后期一回合，巨作已跳过（城市扫图 + 同步表修复，新） | 57.8 s | **33.5 s** |
-| | 读档（同步表修复，新） | 143 s | **79 s** |
+| | 后期一回合，巨作已跳过（城市扫图 + 同步表修复） | 57.8 s | **33.5 s** |
+| | 读档（同步表修复） | 143 s | **79 s** |
 | **两个条目一起** | **后期一回合的游戏核心时间** | **218 s** | **33.5 s** |
 | | **按下“结束回合”到真正轮到你** | **202 s** | **56 s** |
 
@@ -239,6 +239,7 @@
   日志写明原因。
 - **多人游戏没有测试过**：所有玩家必须使用同样的插件和同样的设置。
 - **不能和替换游戏核心的 DLL 模组同时使用**：c6se 等模组通过改 `GameCores` 表让游戏加载它们自己的整份 GameCore。加载器装好后，只要有游戏核心插件启用，开局时就直接加载原版 GameCore，这类模组不会被加载（`Civ6DllLoader_Loader.log`：`LoadDLL: N GameCore plugin candidate(s), taking over`）。
+- **例外**：[四环上人口](https://steamcommunity.com/sharedfiles/filedetails/?id=3220078106)这类基于 c6se 的 DLL 模组可以配合 [c6se 插件桥接](https://steamcommunity.com/sharedfiles/filedetails/?id=3858593430)（[GitHub](https://github.com/bingyang1132/civ6-c6se-plugin-bridge)）和本条目同局使用。
 - **和 Civ6DllLoader 框架下的其他插件兼容**：替换游戏核心的 DLL 模组各自加载自己的整份 GameCore，彼此不能同开；Civ6DllLoader 加载原版 GameCore，再把各个插件一起装进去，解决了这个问题。两个插件挂同一个地址时只有一个生效，本插件会在日志里写明。想要四环或政策卡掉卡修复，可以用 Civ6DllLoader 框架下的兼容版 [城市范围扩展（兼容版）](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527441)（源码：<https://github.com/bingyang1132/civ6-expanded-city-range>） 和 [政策卡掉卡修复（兼容版）](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527645)（源码：<https://github.com/bingyang1132/civ6-policy-expiry-fix>），能和本条目同时启用。
 - `AffectsSavedGames=0`：存档不依赖本模组。随时可以停用或删除，之后重启游戏。
 - 源码、构建和离线测试见 [plugins/README.md](plugins/README.md)。
@@ -315,8 +316,8 @@ the new-game and Load-screen rows are from a small-map new game)
 | | Clicking a save in the Load screen (new) | 1.3–1.5 s | **0.12–0.39 s** |
 | | Harmony in Diversity Lua at the human turn start (Lua fix, new) | 15.1 s | **5.7 s** |
 | Civ6 Performance - Optional Plugins | Great-work search the game runs for the human every turn (skipped; done before by Civ6DllMods) | 94–160 s | **0 s** |
-| | One late-game turn, great works already skipped (city scan + sync table fix, new) | 57.8 s | **33.5 s** |
-| | Loading a save (sync table fix, new) | 143 s | **79 s** |
+| | One late-game turn, great works already skipped (city scan + sync table fix) | 57.8 s | **33.5 s** |
+| | Loading a save (sync table fix) | 143 s | **79 s** |
 | **Both items** | **GameCore time of one late-game turn** | **218 s** | **33.5 s** |
 | | **End Turn until it is really your turn** | **202 s** | **56 s** |
 
@@ -567,6 +568,7 @@ Numbers are from one PC and one save; with fewer mods or a smaller map the gain 
   address they use; on a mismatch they refuse to activate and the log says why.
 - **Multiplayer is untested**: every player must run the same plugins with the same settings.
 - **Cannot be used together with DLL mods that replace the GameCore**: c6se mods and similar change the `GameCores` table so that the game loads their own whole GameCore. Once the loader is installed and any GameCore plugin is enabled, the original GameCore is loaded when a game starts, so those mods are not loaded (`Civ6DllLoader_Loader.log`: `LoadDLL: N GameCore plugin candidate(s), taking over`).
+- **Exception**: c6se-based DLL mods such as [Workable 4th Ring](https://steamcommunity.com/sharedfiles/filedetails/?id=3220078106) can be used in the same game with the [c6se Plugin Bridge](https://steamcommunity.com/sharedfiles/filedetails/?id=3858593430) ([GitHub](https://github.com/bingyang1132/civ6-c6se-plugin-bridge)).
 - **Compatible with other Civ6DllLoader plugins**: DLL mods that replace the GameCore each load their own whole GameCore and cannot be used together; Civ6DllLoader loads the original GameCore and installs all plugins into it, which solves this. If two plugins hook the same address only one takes effect, and this plugin says so in its log. For four rings or the policy-card expiry fix, use the compatible versions for the Civ6DllLoader framework, [Expanded City Range (Compatible)](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527441) (source: <https://github.com/bingyang1132/civ6-expanded-city-range>) and [Policy Card Expiry Fix (Compatible)](https://steamcommunity.com/sharedfiles/filedetails/?id=3857527645) (source: <https://github.com/bingyang1132/civ6-policy-expiry-fix>); they can be enabled together with this item.
 - `AffectsSavedGames=0`: saves do not depend on this mod. Disable or delete it at any time, then restart the game.
 - Source, build and offline tests: [plugins/README.md](plugins/README.md).

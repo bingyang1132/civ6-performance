@@ -66,7 +66,7 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 | 开局时的临时数据库索引 | 文明6性能优化 | **新** | 开新局的模组组件应用 25.2 → 10.9 s |
 | 读档/存档页（含“加载”按钮没反应的修复） | 文明6性能优化 | **新** | 点选一个存档 1.3–1.5 s → 0.12–0.39 s |
 | 城市扫图修复（FastPlotChangedRequirement） | 文明6性能优化-可选插件 | **新** | 与同步表修复一起：第 81 回合 57.8 → 33.5 s |
-| 同步表修复 | 文明6性能优化-可选插件 | **新** | 读档的 UNSERIALIZE 阶段 69.3 → 12.0 s |
+| 同步表修复 | 文明6性能优化-可选插件 | **新**：独立实现。[FastSync](https://steamcommunity.com/sharedfiles/filedetails/?id=3830820993) 处理过同一个卡顿，做法不同 | 读档的 UNSERIALIZE 阶段 69.3 → 12.0 s |
 
 两个插件都需要 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5；第一个条目不需要加载器。
 
@@ -223,7 +223,7 @@ down by another 24.3 s (**-42%**). Neither touches great works, so they should w
 | Temporary database indexes while loading | Civ6 Performance | **New** | applying mod components for a new game 25.2 -> 10.9 s |
 | Load/Save screens (including the Load button fix) | Civ6 Performance | **New** | clicking a save 1.3–1.5 s -> 0.12–0.39 s |
 | City scan fix (FastPlotChangedRequirement) | Civ6 Performance - Optional Plugins | **New** | together with the sync table fix: turn 81 57.8 -> 33.5 s |
-| Sync table fix | Civ6 Performance - Optional Plugins | **New** | UNSERIALIZE phase of a save load 69.3 -> 12.0 s |
+| Sync table fix | Civ6 Performance - Optional Plugins | **New**: our own implementation. [FastSync](https://steamcommunity.com/sharedfiles/filedetails/?id=3830820993) addressed the same slowdown in a different way | UNSERIALIZE phase of a save load 69.3 -> 12.0 s |
 
 Both plugins need [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5; item 1 needs no loader.
 
