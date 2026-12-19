@@ -1,8 +1,36 @@
 # 更新日志 / Changelog
 
-两个条目共用这个仓库，版本号各自独立。实测数字和条件见 [REPORT.md](REPORT.md)。 / Both items share this repository; their version numbers are independent. Measurements and conditions: [REPORT.md](REPORT.md).
+两个条目共用这个仓库。实测数字和条件见 [REPORT.md](REPORT.md)。 / Both items share this repository. Measurements and conditions: [REPORT.md](REPORT.md).
 
-## 文明6性能优化 / Civ6 Performance
+## 0.2.0（两个条目 / both items, 2026-12-19）
+
+两个条目改成同一个模组的两个版本，**二选一**：
+
+- **文明6性能优化（兼容版）**（原“文明6性能优化”，同一个创意工坊条目、同一个模组 id）：
+  - 只改了名字和说明，Lua/SQL 与 0.1.1 逐字节相同，游戏里的效果不变。仍然不需要加载器，不改变游戏结果，可以和替换游戏核心的 DLL 模组同时使用。
+  - modinfo 新增 `<Blocks>`，声明和完整版互斥（有的环境下仍能同时启用两个，请只启用一个）。
+- **文明6性能优化（完整版）**（原“文明6性能优化-可选插件”，同一个创意工坊条目、同一个模组 id）：
+  - 现在包含兼容版的全部 Lua/SQL（逐字节相同），可以单独使用，不再需要另一个条目。
+  - 去掉了自己的两个插件 Civ6Perf_GameCore、Civ6Perf_SyncFix，改为随附 [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 1.0.0.4 的基础插件（`Civ6BasePlugin_Global.dll` 1.0.0.2、`Civ6BasePlugin_GameCore.dll` 1.0.0.4，原样、原文件名，按其作者的分发方式随附）。三项性能功能都在基础插件里：GreatWorkOptimizer（Civ6DllMods 先做的）、CityPlotScan 和 SyncArchiveIndex（由本项目的两个插件移植过去）。两个插件的源码归档在 [archive/plugins/](archive/plugins/README.md)。
+  - 基础插件还修复了原版的若干缺陷，并为模组作者补充接口。**缺陷修复会改变游戏结果**，联机时所有人必须用同一版本。模组仍是 `AffectsSavedGames=0`：存档不依赖它，随时可以停用，只是同一个存档开不开它，之后的进程可能不同。
+  - 加载器 Civ6DllLoader 1.5.5 照旧随附、首次开局自动安装。
+- **不要同时启用两个**。优先用完整版；如果遇到兼容性问题（例如崩溃，或导致其他模组失效），改用兼容版。
+- **以前两个都订阅的玩家**：更新后在“额外内容”里停用（或退订）兼容版，只留完整版；想继续用兼容版的，停用完整版。
+
+The two items are now two editions of one mod; **use one of them**:
+
+- **Civ6 Performance (Compatible)** (formerly "Civ6 Performance"; same Workshop item, same mod id):
+  - Name and description only; the Lua/SQL files are byte-identical to 0.1.1, so the in-game effect is unchanged. Still no loader, game results unchanged, works together with DLL mods that replace the GameCore.
+  - The modinfo now declares `<Blocks>` for the full edition (some setups still allow enabling both; enable only one).
+- **Civ6 Performance (Full)** (formerly "Civ6 Performance - Optional Plugins"; same Workshop item, same mod id):
+  - Now contains all Lua/SQL of the Compatible edition (byte-identical) and works on its own; the other item is no longer needed.
+  - Our own two plugins Civ6Perf_GameCore and Civ6Perf_SyncFix are gone; instead the mod bundles the base plugin of [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 1.0.0.4 (`Civ6BasePlugin_Global.dll` 1.0.0.2, `Civ6BasePlugin_GameCore.dll` 1.0.0.4, unchanged, original file names, included the way its authors distribute it). The three performance functions are in the base plugin: GreatWorkOptimizer (done first by Civ6DllMods), CityPlotScan and SyncArchiveIndex (ported there from this project's two plugins). The source of the two plugins is archived in [archive/plugins/](archive/plugins/README.md).
+  - The base plugin also fixes several base-game bugs and adds interfaces for mod authors. **The bug fixes change game results**, and everyone in a multiplayer game must use the same version. The mod is still `AffectsSavedGames=0`: saves do not depend on it and it can be disabled any time, but the same save may play out differently with and without it.
+  - The loader Civ6DllLoader 1.5.5 is still included and installs itself in the first game.
+- **Do not enable both.** Prefer the Full edition; if it causes compatibility problems (for example a crash, or another mod stops working), use the Compatible edition instead.
+- **Subscribed to both before?** After the update, disable (or unsubscribe from) the Compatible edition in Additional Content and keep the full edition; to stay with the Compatible edition, disable the full edition instead.
+
+## 文明6性能优化 / Civ6 Performance（0.1.x，现为兼容版 / now the Compatible edition）
 
 ### 0.1.1（2026-12-15）
 
@@ -22,7 +50,7 @@
   - Harmony in Diversity Lua fix (new): BinaryCompress writes only the plot-property bits that change. Turn 80 of the author's late-game save: Lua time at the human turn start 15.1 s -> 5.7 s; player statistics of the test runs identical. Does nothing without Harmony in Diversity.
 - "No data change" (row order included) was verified for two mod sets only: full Harmony in Diversity and vanilla Gathering Storm. Not tested in multiplayer.
 
-## 文明6性能优化-可选插件 / Civ6 Performance - Optional Plugins
+## 文明6性能优化-可选插件 / Civ6 Performance - Optional Plugins（0.1.x，现为完整版 / now the full edition）
 
 ### 0.1.1（2026-12-15）
 

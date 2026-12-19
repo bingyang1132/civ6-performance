@@ -1,10 +1,11 @@
 # devtools：测量工具 / measuring tools
 
-**这里是测量和验证用的工具，不是正常游戏用的。** 玩游戏只需要仓库根目录的 `Civ6Performance/`（第一个条目）和
-`plugins/Civ6PerformancePlugins/`（第二个条目），见 [../README.md](../README.md)。
+**这里是测量和验证用的工具，不是正常游戏用的。** 玩游戏只需要两个条目中的一个：兼容版（仓库根目录的 `Civ6Performance/`）
+或完整版（创意工坊或 Releases 里的压缩包，组成见 `full/`），见 [../README.md](../README.md)。
 
-**These are measuring and verification tools, not for normal play.** To play you only need `Civ6Performance/` (item 1) and
-`plugins/Civ6PerformancePlugins/` (item 2), see [../README.md](../README.md).
+**These are measuring and verification tools, not for normal play.** To play you only need one of the two items: the
+Compatible edition (`Civ6Performance/` at the root) or the full edition (Workshop or the zip on Releases; see `full/` for how it is
+put together), see [../README.md](../README.md).
 
 | 路径 / Path | 中文 | English |
 |---|---|---|

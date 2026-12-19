@@ -1,16 +1,16 @@
-﻿# Builds the two plugins of "Civ6 Performance - Optional Plugins" from the sources in this folder:
-#   Civ6PerformancePlugins\Binaries\Win64\Plugins\GameCore\Civ6Perf_GameCore.dll   (GameCore plugin)
-#   Civ6PerformancePlugins\Binaries\Win64\Plugins\Global\Civ6Perf_SyncFix.dll      (Global plugin)
+﻿# Builds the two plugins of "Civ6 Performance - Optional Plugins" 0.1.1 (archived) from the sources in this folder:
+#   bin\GameCore\Civ6Perf_GameCore.dll   (GameCore plugin)
+#   bin\Global\Civ6Perf_SyncFix.dll      (Global plugin)
 # Needs Visual Studio 2022 Build Tools (x64 C++) and HookAPI.h from the SDK folder of the Civ6DllLoader
 # 1.5.5 release (https://github.com/sociometry/Civ6DllLoader). HookAPI.h is not part of this repository.
 #
 #   .\build.ps1 -Sdk <folder containing HookAPI.h> [-Out <folder>] [-VcVars <vcvars64.bat>]
 #
 # /Brepro: the same sources, the same HookAPI.h and the same compiler give byte-identical DLLs, so a
-# build can be compared with the released files (SHA256SUMS.txt in the mod folder).
+# build can be compared with the released 0.1.1 files (sha256 in README.md).
 param(
     [Parameter(Mandatory = $true)][string]$Sdk,
-    [string]$Out = (Join-Path $PSScriptRoot 'Civ6PerformancePlugins\Binaries\Win64\Plugins'),
+    [string]$Out = (Join-Path $PSScriptRoot 'bin'),
     [string]$VcVars = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
 )
 $ErrorActionPreference = 'Stop'

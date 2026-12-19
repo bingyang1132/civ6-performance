@@ -1,0 +1,45 @@
+第三方文件说明 / Third-party files: Civ6DllMods base plugin (GameCore 1.0.0.4)
+=====================================================================
+
+中文
+----
+本模组文件夹里的这两个文件是 Civ6DllMods（https://github.com/Civ6DllCommunity/Civ6DllMods）的基础插件，不是本模组作者单独写的，原样未改、
+保留原文件名，按其作者的分发方式随附：模组作者把基础插件放进自己的模组，不需要授权；基础插件不作为单独的模组发布，
+它的功能也不拆出来单独发布。
+
+  Binaries\Win64\Plugins\Global\Civ6BasePlugin_Global.dll       版本 1.0.0.2
+    sha256 e132432cbfea1d9c4a0175ff0709a4c912095596bef6e93f9f02fe272b9dfec5
+  Binaries\Win64\Plugins\GameCore\Civ6BasePlugin_GameCore.dll   版本 1.0.0.4
+    sha256 055c7e78f99cee15849ccc54b287d6b4e09389c9f8ebe60c7a7847c0f3931d96
+
+文件名不能改：几个模组都带着基础插件时，加载器 Civ6DllLoader 对同名的 DLL 只加载版本最高的一份。
+基础插件是 Civ6DllMods 贡献者们的共同成果（贡献者名单见 https://github.com/Civ6DllCommunity/Civ6DllMods）。其中 SyncArchiveIndex 和 CityPlotScan
+两个性能模块由本模组作者移植自本模组的旧版插件。
+
+它做什么：性能优化（GreatWorkOptimizer、CityPlotScan、SyncArchiveIndex），另外修复原版的若干缺陷，并为模组作者补充接口。其中的缺陷修复会改变游戏结果。
+
+许可：本模组的 MIT 许可（LICENSE.txt）不适用于这两个文件。这两个文件的权利属于 Civ6DllMods 的作者们，
+使用条件以 https://github.com/Civ6DllCommunity/Civ6DllMods 为准。
+
+English
+-------
+These two files in this mod folder are the base plugin of Civ6DllMods (https://github.com/Civ6DllCommunity/Civ6DllMods), not a separate work of this
+mod's author. They are included unchanged, under their original file names, the way their authors distribute them: mod
+authors put the base plugin into their own mods, no permission needed; the base plugin is not released as a mod of its
+own, and its functions are not split out and released separately.
+
+  Binaries\Win64\Plugins\Global\Civ6BasePlugin_Global.dll       version 1.0.0.2
+    sha256 e132432cbfea1d9c4a0175ff0709a4c912095596bef6e93f9f02fe272b9dfec5
+  Binaries\Win64\Plugins\GameCore\Civ6BasePlugin_GameCore.dll   version 1.0.0.4
+    sha256 055c7e78f99cee15849ccc54b287d6b4e09389c9f8ebe60c7a7847c0f3931d96
+
+The file names must not change: when several mods carry the base plugin, the loader Civ6DllLoader loads only the
+highest version of same-named DLLs. The base plugin is the joint work of the Civ6DllMods contributors (list at
+https://github.com/Civ6DllCommunity/Civ6DllMods). Its performance modules SyncArchiveIndex and CityPlotScan were ported there by this mod's author from
+this mod's former plugins.
+
+What it does: performance fixes (GreatWorkOptimizer, CityPlotScan, SyncArchiveIndex); it also fixes several base-game bugs and adds interfaces for mod authors.
+Its bug fixes change game results.
+
+License: this mod's MIT license (LICENSE.txt) does not cover these two files. They belong to the authors of Civ6DllMods;
+see https://github.com/Civ6DllCommunity/Civ6DllMods for the terms of use.

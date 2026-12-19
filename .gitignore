@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 *.sqlite
-# plugin test builds (plugins/test.ps1)
+# local builds (devtools)
 *.obj
 *.exp
 *.lib

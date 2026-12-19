@@ -1,4 +1,4 @@
-# 实测报告 / Measurement report：文明6性能优化 0.1.1 + 文明6性能优化-可选插件 0.1.1
+# 实测报告 / Measurement report：文明6性能优化（兼容版） 0.2.0 + 文明6性能优化（完整版） 0.2.0
 
 [中文](#中文) | [English](#english)
 
@@ -61,12 +61,12 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 
 | 修复 | 所在条目 | 来源 | 代表数字（条件见上下文） |
 |---|---|---|---|
-| 跳过人类巨作搜索（SkipHumanGreatWorks） | 文明6性能优化-可选插件 | **前人做过**：[Civ6DllMods](https://github.com/sociometry/Civ6DllMods) 的 GreatWorkOptimizer 早已对人类玩家跳过这项搜索。本插件做同一件事、挂钩同一个地址，为没装 Civ6DllMods 的玩家重复它；两者都装时本项自动让出 | 替人类跑一次搜索 93.9 s（第 80 回合） |
-| 和而不同 BinaryCompress 的 Lua 修复 | 文明6性能优化 | **新**（据作者所知以前没有人做过） | 人类回合开始的 Lua 15.1 → 5.7 s（第 80 回合） |
-| 开局时的临时数据库索引 | 文明6性能优化 | **新** | 开新局的模组组件应用 25.2 → 10.9 s |
-| 读档/存档页（含“加载”按钮没反应的修复） | 文明6性能优化 | **新** | 点选一个存档 1.3–1.5 s → 0.12–0.39 s |
-| 城市扫图修复（FastPlotChangedRequirement） | 文明6性能优化-可选插件 | **新** | 与同步表修复一起：第 81 回合 57.8 → 33.5 s |
-| 同步表修复 | 文明6性能优化-可选插件 | **新**：独立实现。[FastSync](https://steamcommunity.com/sharedfiles/filedetails/?id=3830820993) 处理过同一个卡顿，做法不同 | 读档的 UNSERIALIZE 阶段 69.3 → 12.0 s |
+| 跳过人类巨作搜索（SkipHumanGreatWorks） | 文明6性能优化（完整版） | **前人做过**：[Civ6DllMods](https://github.com/sociometry/Civ6DllMods) 的 GreatWorkOptimizer 早已对人类玩家跳过这项搜索。本插件做同一件事、挂钩同一个地址，为没装 Civ6DllMods 的玩家重复它；两者都装时本项自动让出 | 替人类跑一次搜索 93.9 s（第 80 回合） |
+| 和而不同 BinaryCompress 的 Lua 修复 | 文明6性能优化（兼容版） | **新**（据作者所知以前没有人做过） | 人类回合开始的 Lua 15.1 → 5.7 s（第 80 回合） |
+| 开局时的临时数据库索引 | 文明6性能优化（兼容版） | **新** | 开新局的模组组件应用 25.2 → 10.9 s |
+| 读档/存档页（含“加载”按钮没反应的修复） | 文明6性能优化（兼容版） | **新** | 点选一个存档 1.3–1.5 s → 0.12–0.39 s |
+| 城市扫图修复（FastPlotChangedRequirement） | 文明6性能优化（完整版） | **新** | 与同步表修复一起：第 81 回合 57.8 → 33.5 s |
+| 同步表修复 | 文明6性能优化（完整版） | **新** | 读档的 UNSERIALIZE 阶段 69.3 → 12.0 s |
 
 两个插件都需要 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5；第一个条目不需要加载器。
 
@@ -218,12 +218,12 @@ down by another 24.3 s (**-42%**). Neither touches great works, so they should w
 
 | Fix | Item | Origin | Headline number (conditions above) |
 |---|---|---|---|
-| Skip the human great-work search (SkipHumanGreatWorks) | Civ6 Performance - Optional Plugins | **Done before**: the GreatWorkOptimizer of [Civ6DllMods](https://github.com/sociometry/Civ6DllMods) already skips this search for human players. This plugin does the same thing at the same hook address and repeats it for players who don't run Civ6DllMods; with both installed it yields | one search for the human: 93.9 s (turn 80) |
-| Harmony in Diversity BinaryCompress Lua fix | Civ6 Performance | **New** (to the author's knowledge nobody had done it) | Lua at the human turn start 15.1 -> 5.7 s (turn 80) |
-| Temporary database indexes while loading | Civ6 Performance | **New** | applying mod components for a new game 25.2 -> 10.9 s |
-| Load/Save screens (including the Load button fix) | Civ6 Performance | **New** | clicking a save 1.3–1.5 s -> 0.12–0.39 s |
-| City scan fix (FastPlotChangedRequirement) | Civ6 Performance - Optional Plugins | **New** | together with the sync table fix: turn 81 57.8 -> 33.5 s |
-| Sync table fix | Civ6 Performance - Optional Plugins | **New**: our own implementation. [FastSync](https://steamcommunity.com/sharedfiles/filedetails/?id=3830820993) addressed the same slowdown in a different way | UNSERIALIZE phase of a save load 69.3 -> 12.0 s |
+| Skip the human great-work search (SkipHumanGreatWorks) | Civ6 Performance (Full) | **Done before**: the GreatWorkOptimizer of [Civ6DllMods](https://github.com/sociometry/Civ6DllMods) already skips this search for human players. This plugin does the same thing at the same hook address and repeats it for players who don't run Civ6DllMods; with both installed it yields | one search for the human: 93.9 s (turn 80) |
+| Harmony in Diversity BinaryCompress Lua fix | Civ6 Performance (Compatible) | **New** (to the author's knowledge nobody had done it) | Lua at the human turn start 15.1 -> 5.7 s (turn 80) |
+| Temporary database indexes while loading | Civ6 Performance (Compatible) | **New** | applying mod components for a new game 25.2 -> 10.9 s |
+| Load/Save screens (including the Load button fix) | Civ6 Performance (Compatible) | **New** | clicking a save 1.3–1.5 s -> 0.12–0.39 s |
+| City scan fix (FastPlotChangedRequirement) | Civ6 Performance (Full) | **New** | together with the sync table fix: turn 81 57.8 -> 33.5 s |
+| Sync table fix | Civ6 Performance (Full) | **New** | UNSERIALIZE phase of a save load 69.3 -> 12.0 s |
 
 Both plugins need [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5; item 1 needs no loader.
 
