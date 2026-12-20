@@ -2,6 +2,18 @@
 
 两个条目共用这个仓库。实测数字和条件见 [REPORT.md](REPORT.md)。 / Both items share this repository. Measurements and conditions: [REPORT.md](REPORT.md).
 
+## 完整版 / Full 0.2.3（2026-12-20）
+
+- 完整版恢复 0.1.x 本项目自己的三项插件优化：随附 0.1.1 的 `Civ6Perf_GameCore.dll`（SkipHumanGreatWorks 跳过替人类白算的巨作搜索 + FastPlotChangedRequirement 城市扫图）和 `Civ6Perf_SyncFix.dll`（同步表修复，全局插件），连同两个 ini，**四个文件和 0.1.1 逐字节相同**（没有重新编译）。后期回合和读档提速全部回来（实测见 README 和 [REPORT.md](REPORT.md)，都是这两个插件 0.1.x 时的数字），**不改变游戏结果**。源码在 [archive/plugins/](archive/plugins/README.md)，可逐字节复现这两个 DLL；0.2.2 的 `full/GameCore/` 不再需要，已删除。
+- 0.2.2 的单项 Civ6Perf_GameCore 0.2.2 不再随附（同名文件，由 0.1.1 的版本取代，后者也包含巨作一项）。
+- 因为又有全局插件，主菜单齿轮面板里的“启用全局插件”和“启用游戏核心插件”两项都要勾上。
+- [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件仍暂时移除（修复已提交给作者：<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>），作者发布修复版后再考虑加回。Lua/SQL 和加载器（Civ6DllLoader 1.5.5）与 0.2.0/0.2.2 相同。兼容版仍是 0.2.0，没有变化。更新后请完全退出游戏再启动。
+
+- The Full edition brings back this project's own three plugin speed-ups of 0.1.x: it ships `Civ6Perf_GameCore.dll` (SkipHumanGreatWorks, skipping the great-work search the game runs for the human for nothing, + FastPlotChangedRequirement, the city scan) and `Civ6Perf_SyncFix.dll` (sync table fix, Global plugin) of 0.1.1 with their two inis, **all four files byte-identical to 0.1.1** (not rebuilt). The late-game turn and save loading speed-ups are all back (measurements in the README and [REPORT.md](REPORT.md), all taken with these two plugins in 0.1.x), and **game results are unchanged**. Their source is in [archive/plugins/](archive/plugins/README.md) and rebuilds both DLLs byte for byte; the `full/GameCore/` folder of 0.2.2 is no longer needed and was removed.
+- The single-function Civ6Perf_GameCore 0.2.2 of 0.2.2 is no longer shipped (same file name; replaced by the 0.1.1 version, which includes the great-work skip too).
+- With a Global plugin again, both "enable global plugins" and "enable GameCore plugins" must be ticked in the main-menu gear panel.
+- The [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base plugin is still temporarily removed (a fix was sent to its authors: <https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>); adding it back will be considered once they publish the fixed release. Lua/SQL and the loader (Civ6DllLoader 1.5.5) are the same as in 0.2.0/0.2.2. The Compatible edition stays 0.2.0, unchanged. After updating, quit the game completely and restart.
+
 ## 完整版 / Full 0.2.2（2026-12-20）
 
 - 恢复“跳过替你白算的巨作摆放”：随附本项目自己的游戏核心插件 `Civ6Perf_GameCore.dll` 0.2.2（和 `Civ6Perf_GameCore.ini`），只有一项 SkipHumanGreatWorks，和 0.1.x 相同的做法：对人类玩家只调用 `CalculateGreatWorkValues` 并设置任务完成标记，跳过巨作搜索；AI 不变，**游戏结果与原版相同**。源码、离线测试和可复现的构建脚本在 [full/GameCore/](full/README.md)。这一项是 Civ6DllMods 的 GreatWorkOptimizer 先做的。

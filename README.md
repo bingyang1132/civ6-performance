@@ -10,7 +10,7 @@
 | 条目 | 版本 | 需要 | 作用 |
 |---|---|---|---|
 | **文明6性能优化（兼容版）**（仓库根目录 `Civ6Performance/`） | 0.2.0 | 无，只用 SQL 和 Lua | 大量模组下开局和读档更快、读档页点选不卡；配合和而不同时过回合更快。游戏结果不变，可以和替换游戏核心的 DLL 模组同时使用 |
-| **文明6性能优化（完整版）**（`full/`） | 0.2.2 | 无需另装：自带 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 | 兼容版的全部内容 + 本仓库自己的游戏核心插件 Civ6Perf_GameCore：每回合跳过游戏替人类白算的巨作搜索。游戏结果不变。[Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件暂时移除，修复版发布后加回（见下） |
+| **文明6性能优化（完整版）**（`full/`） | 0.2.3 | 无需另装：自带 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 | 兼容版的全部内容 + 本仓库自己的两个插件（0.1.1 的文件，原样）：跳过替人类白算的巨作搜索、城市扫图、同步表修复，后期回合的 GameCore 时间和读档时间大幅缩短。游戏结果不变。[Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件暂时移除（见下） |
 
 **每项优化的实测效果**（作者的电脑，和而不同全套 + 百余个模组，后期存档第 80 回合左右；开新局和读档页两项是小地图新局）
 
@@ -21,14 +21,13 @@
 | | 读档页点选一个存档（新） | 1.3–1.5 s | **0.12–0.39 s** |
 | | 人类回合开始的和而不同 Lua（Lua 修复，新） | 15.1 s | **5.7 s** |
 | 完整版另有 | 每回合替人类跑的巨作搜索（跳过，Civ6DllMods 已做过） | 94–160 s | **0 s** |
-| 随基础插件加回（0.2.2 暂时没有） | 后期一回合，巨作已跳过（城市扫图 + 同步表修复） | 57.8 s | 33.5 s |
-| | 读档（同步表修复） | 143 s | 79 s |
-| 0.1.x 全部插件合计（0.2.2 暂时没有） | 后期一回合的游戏核心时间 | 218 s | 33.5 s |
-| | 按下“结束回合”到真正轮到你 | 202 s | 56 s |
+| | 后期一回合，巨作已跳过（城市扫图 + 同步表修复） | 57.8 s | **33.5 s** |
+| | 读档（同步表修复） | 143 s | **79 s** |
+| **完整版合计** | **后期一回合的游戏核心时间** | **218 s** | **33.5 s** |
+| | **按下“结束回合”到真正轮到你** | **202 s** | **56 s** |
 
-后面三部分是 0.1.x 版自己的插件（Civ6Perf_GameCore、Civ6Perf_SyncFix）的实测。0.2.2 的完整版只带巨作一项（本仓库自己的
-Civ6Perf_GameCore，同样的做法）；城市扫图和同步表两项在 Civ6DllMods 基础插件里（就是从这两个插件移植过去的），基础插件暂时移除，
-所以 0.2.2 没有这两项提速，后两部分的数字暂不适用。
+“完整版另有”和“完整版合计”是 0.1.x 版自己的插件（Civ6Perf_GameCore、Civ6Perf_SyncFix）的实测。完整版 0.2.3 随附的就是
+0.1.1 的这两个插件，逐字节相同。
 
 **两个条目只启用一个，不要同时启用两个**。优先用完整版；如果遇到兼容性问题（例如崩溃，或导致其他模组失效），改用兼容版。
 **以前两个都订阅的玩家**：更新后完整版已经
@@ -136,13 +135,14 @@ Civ6Perf_GameCore，同样的做法）；城市扫图和同步表两项在 Civ6D
 
 ### 第二个条目：文明6性能优化（完整版）
 
-**完整版 0.2.2 = 兼容版的全部 Lua/SQL（逐字节相同）+ 本仓库自己的游戏核心插件 Civ6Perf_GameCore 0.2.2
-+ 加载器 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5**（支持 DX11 和 DX12），订阅即用，不用另外安装。组成和生成方式见 [full/README.md](full/README.md)。
+**完整版 0.2.3 = 兼容版的全部 Lua/SQL（逐字节相同）+ 本仓库自己的两个插件 Civ6Perf_GameCore、Civ6Perf_SyncFix
+（0.1.1 的文件，逐字节相同）+ 加载器 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5**（支持 DX11 和 DX12），订阅即用，不用另外安装。
+组成和生成方式见 [full/README.md](full/README.md)。
 
 **Civ6DllMods 基础插件暂时移除。** 0.2.0 随附了 [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件 1.0.0.4。有玩家反馈人物颜色异常、边境线异常和
 联机进封建时代崩溃，原因在基础插件的两个模块（UnlockModelLimit：DX11 缓冲区没有释放，句柄耗尽；GreatWorkOptimizer：跳过与否不确定，
-联机不同步）。0.2.1 紧急移除了基础插件，修复已提交给作者（<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>）。0.2.2 用自己的插件补回巨作一项；
-作者发布修复版后基础插件再加回，届时城市扫图和同步表提速一起回来。
+联机不同步）。0.2.1 紧急移除了基础插件，修复已提交给作者（<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>）。0.2.2 用自己的插件补回巨作一项；0.2.3
+把 0.1.1 的两个插件原样放回来，三项提速都回来了。作者发布修复版后再考虑加回基础插件。
 
 **默认：自动安装。** 订阅并启用本条目，开一局（新游戏或读档都行）。还没装加载器时，第一次会自动装好并提示重启游戏；
 重启一次即可，以后加载器自动更新。主菜单右上角齿轮面板里的“启用全局插件”和“启用游戏核心插件”两项要勾上。
@@ -184,36 +184,32 @@ Civ6Perf_GameCore，同样的做法）；城市扫图和同步表两项在 Civ6D
 
 **卸载加载器**：先停用本条目（启用着的话，下一局薄壳会把加载器装回来），再点主菜单齿轮面板底部的“卸载加载器”，或直接删掉那个 `winmm.dll`。
 
-#### 游戏核心插件 Civ6Perf_GameCore 0.2.2
+#### 本仓库自己的两个插件（0.1.1 的文件）
 
-| 文件（模组文件夹 `Binaries\Win64\Plugins\GameCore\` 里） | 版本 | sha256 |
+| 文件（模组文件夹 `Binaries\Win64\Plugins\` 里） | 文件版本 | sha256 |
 |---|---|---|
-| `Civ6Perf_GameCore.dll`（游戏核心插件，每局加载） | 0.2.2 | `3b1d2805f8791b41867ea66ef4c4340a521747a7c63e66bd11377dedd113f8af` |
-| `Civ6Perf_GameCore.ini`（设置，`SkipHumanGreatWorks=1`） | | `f694e549c0c9ce35efff049a4f7655f1dfd84cacec878968810a686a7af27684` |
+| `GameCore\Civ6Perf_GameCore.dll`（游戏核心插件，每局加载） | 0.1.0 | `f8ddb7b13b21574280d852b5f7740d3460e3c3e3e473a66dad9857f2862790fd` |
+| `GameCore\Civ6Perf_GameCore.ini`（设置） | | `a6ccea1dccc255a453366e878de6c7970d28d32211cd25a7c333c642e716b51d` |
+| `Global\Civ6Perf_SyncFix.dll`（全局插件，游戏启动时加载） | 0.1.0 | `42d46af6fedf246e64edc4ce736a0a67e28f4a8511dd8903adf0642d6dcdbedc` |
+| `Global\Civ6Perf_SyncFix.ini`（设置） | | `e35d327bcc5ba3c3a4040ad3d8d211146bec50f31600e6c4e6506104c7e5930a` |
 
-只有一项 `SkipHumanGreatWorks`：每回合游戏会替人类玩家也跑一遍“巨作收藏分析”（作者的后期存档第 80 回合实测单次 93.9 s），
-算出的方案对人类从不执行。插件对人类只调用 `CalculateGreatWorkValues` 并设置这项任务的完成标记（原版在这项分析结尾做的同一步），
-跳过搜索本身；AI 不受影响，**游戏结果与原版相同**。和 0.1.x 的同名插件是同一做法；这一项是 Civ6DllMods 的 GreatWorkOptimizer 先做的。
-不改画面和渲染。另一个插件已经挂在同一地址时，本插件让出并写日志。源码、离线测试和构建脚本在 [full/GameCore/](full/README.md)
-（`/Brepro`，可逐字节复现上面的 DLL）。日志：`Logs\Civ6Perf_GameCore.log`（每回合一行）和 `Civ6DllLoader_Loader.log`；
-自动安装记在 `Logs\Civ6DllLoader_Shell.log`。
+四个文件都和 0.1.1 随附的逐字节相同（两个 ini 的文件头还写着当时的模组名“文明6性能优化-可选插件 0.1.1”）。源码、离线测试和
+构建脚本在 [archive/plugins/](archive/plugins/README.md)（`/Brepro`，可逐字节复现这两个 DLL）。三项功能，**都不改变游戏结果**，不改画面和渲染：
 
-#### Civ6DllMods 基础插件（暂时移除）
-
-0.2.0 随附的基础插件 1.0.0.4 里和性能有关的三个模块（基础插件加回后对应的提速）：
-
-| 模块 | 作用 | 来历 |
+| 功能 | 作用 | 来历 |
 |---|---|---|
-| GreatWorkOptimizer（游戏核心插件） | 对人类跳过巨作搜索，同上 | Civ6DllMods 先做的；0.1.x 和 0.2.2 的 `SkipHumanGreatWorks` 是同一件事 |
-| CityPlotScan（游戏核心插件） | 任何一格的归属或改良变化时，“城市拥有已改良的某资源”条件不再把全图逐格扫一遍，只检查变化的那一格 | 本仓库作者写的（0.1.x 的 `FastPlotChangedRequirement`），已移植进基础插件 |
-| SyncArchiveIndex（全局插件） | 修改器登记/注销时不再沿几万长的链表逐个比较；读档、回合处理、退出到主菜单更快 | 本仓库作者写的（0.1.x 的同步表修复），已移植进基础插件 |
+| `SkipHumanGreatWorks`（Civ6Perf_GameCore） | 每回合游戏会替人类玩家也跑一遍“巨作收藏分析”（作者的后期存档第 80 回合实测单次 93.9 s），算出的方案对人类从不执行；插件对人类只调用 `CalculateGreatWorkValues` 并设置这项任务的完成标记（原版在这项分析结尾做的同一步），跳过搜索本身，AI 不受影响 | Civ6DllMods 的 GreatWorkOptimizer 先做的 |
+| `FastPlotChangedRequirement`（Civ6Perf_GameCore，城市扫图） | 任何一格的归属或改良变化时，“城市拥有已改良的某资源”条件不再把全图逐格扫一遍，只用游戏自己的同一个判断检查变化的那一格；条件更新的次数、顺序和参数与原版相同 | 本仓库作者写的（后来移植进了 Civ6DllMods 基础插件的 CityPlotScan） |
+| 同步表修复（Civ6Perf_SyncFix，全局插件） | 修改器登记/注销时不再沿几万长的链表逐个比较；读档、回合处理、退出到主菜单更快；每批开始时整表核对，不一致就关掉快速路径 | 本仓库作者写的（后来移植进了 Civ6DllMods 基础插件的 SyncArchiveIndex） |
 
-基础插件还修复原版的若干缺陷，并为模组作者补充接口，其中的缺陷修复会改变游戏结果；它加回时，文字会照实写明。
+因为有全局插件，主菜单齿轮面板里的“启用全局插件”和“启用游戏核心插件”两项都要勾上。每一项都可以在对应的 ini 里关闭。
+另一个插件已经挂在同一地址时，对应的那一项让出并写日志。日志：`Logs\Civ6Perf_GameCore.log`（每回合一行）、`Logs\Civ6Perf_SyncFix.log`
+和 `Civ6DllLoader_Loader.log`；自动安装记在 `Logs\Civ6DllLoader_Shell.log`。
 
 #### 实测效果（作者的电脑，0.1.x 自己的插件）
 
 以下是 0.1.x 版自己的两个插件的实测（条件同上：和而不同全套，作者的后期存档，第 80 回合左右；2026-12-13、2026-12-14）。
-0.2.2 只有巨作一项（同样的做法）；城市扫图和同步表两项随基础插件加回，下面含这两项的数字暂不适用。
+0.2.3 随附的就是 0.1.1 的这两个插件。
 
 | 一个后期回合（第 81 回合）的 GameCore 时间 | 秒 |
 |---|---|
@@ -240,17 +236,16 @@ Civ6Perf_GameCore，同样的做法）；城市扫图和同步表两项在 Civ6D
 #### 怎么验证结果没变
 
 - 0.1.x 的校验模式：城市扫图比较了 500,000 次快速判断，同步表修复比较了约 74,000 次登记/注销，**0 次不一致**；
-  每批整表核对都通过。基础插件里的这两个模块是同一套做法，同步表模块保留了每批整表核对（不一致就关掉快速路径）。
+  每批整表核对都通过。
 - 测试存档第 79–82 回合：各轮测试（不同插件组合）中同一回合、同一玩家的统计数据（`Player_Stats.csv`）逐项相同；不开插件的对照组覆盖第 79–80 回合。
-- 0.1.x 两个插件的源码、离线测试和地址核对脚本归档在 [archive/plugins/](archive/plugins/README.md)（和 0.1.1 发布的 DLL 逐字节可复现）；基础插件的源码见 Civ6DllMods。
-- 0.2.2 的 Civ6Perf_GameCore：离线测试（[full/GameCore/](full/README.md)，`build.ps1 -Test`）全部通过；和 0.2.2 相同组成的
-  实机测试：单人 21 回合，没有报错（没有玩到封建时代，联机没有测试）。
+- 两个插件的源码、离线测试和地址核对脚本在 [archive/plugins/](archive/plugins/README.md)（和 0.1.1 发布的 DLL 逐字节可复现）；
+  0.2.3 随附的 DLL 就是 0.1.1 的文件。0.2.3 这套组成本身没有另做实机测试。
 - 这些是作者做过的验证，不是保证。
 
 #### 安装
 
 1. **创意工坊**：订阅后在“额外内容”里启用。**压缩包**：从 [Releases](https://github.com/bingyang1132/civ6-performance/releases) 下载
-   `Civ6PerformancePlugins-0.2.2.zip`，把 `Civ6PerformancePlugins` 文件夹解压到 `文档\My Games\Sid Meier's Civilization VI\Mods\`，再启用。
+   `Civ6PerformancePlugins-0.2.3.zip`，把 `Civ6PerformancePlugins` 文件夹解压到 `文档\My Games\Sid Meier's Civilization VI\Mods\`，再启用。
 2. 开一局。还没装加载器时会自动装好并提示重启，重启一次即可（自动安装没成功时按本节开头的排查清单处理）。
 3. 已经装过加载器的：**完全退出游戏再启动**（启用模组后要重启一次游戏才生效）。
 4. 停用兼容版（两个只启用一个，不要同时启用）。
@@ -259,25 +254,25 @@ Civ6Perf_GameCore，同样的做法）；城市扫图和同步表两项在 Civ6D
 
 - **和兼容版二选一**，见本页开头。
 - **只支持当前游戏版本**（Steam 1.0.12.74，风云变幻规则）。版本不符时插件不生效，日志写明原因。
-- **多人游戏没有测试过**；所有玩家最好使用同样的模组。
+- **多人游戏没有测试过**；所有玩家必须使用同样的插件和同样的设置。
 - **不能和替换游戏核心的 DLL 模组同时使用**（需要同开的请用兼容版）：c6se 等模组通过改 `GameCores` 表让游戏加载它们自己的整份 GameCore。加载器装好后，只要有游戏核心插件启用，开局时就直接加载原版 GameCore，这类模组不会被加载（`Civ6DllLoader_Loader.log`：`LoadDLL: N GameCore plugin candidate(s), taking over`）。
 - **例外**：基于 c6se 的 DLL 模组可以配合 [c6se 插件桥接](https://steamcommunity.com/sharedfiles/filedetails/?id=3858593430)（[GitHub](https://github.com/bingyang1132/civ6-c6se-plugin-bridge)）和本条目同局使用。
 - **和 Civ6DllLoader 框架下的其他插件兼容**：两个插件挂同一个地址时只有一个生效，日志里写明。
-- `AffectsSavedGames=0`：存档不依赖本模组，随时可以停用或删除，之后重启游戏。0.2.2 不改变游戏结果。
+- `AffectsSavedGames=0`：存档不依赖本模组，随时可以停用或删除，之后重启游戏。0.2.3 不改变游戏结果。
 
 ### 仓库结构
 
 | 路径 | 内容 |
 |---|---|
 | `Civ6Performance/` | 第一个条目的模组文件夹（与创意工坊、压缩包相同） |
-| `full/` | 第二个条目（完整版）：组成说明、游戏核心插件的源码（`full/GameCore/`）和模组自己的文本文件（modinfo、说明、ini、`Config.sql` 等；不含二进制文件和兼容版的 Lua/SQL） |
-| `archive/plugins/` | 归档：0.1.x 自己的两个插件（Civ6Perf_GameCore、Civ6Perf_SyncFix）的源码和离线测试，见 [archive/plugins/README.md](archive/plugins/README.md) |
+| `full/` | 第二个条目（完整版）：组成说明和模组自己的文本文件（modinfo、说明、两个插件的 ini、`Config.sql` 等；不含二进制文件和兼容版的 Lua/SQL） |
+| `archive/plugins/` | 完整版随附的两个插件（Civ6Perf_GameCore、Civ6Perf_SyncFix）的源码和离线测试，见 [archive/plugins/README.md](archive/plugins/README.md) |
 | `devtools/` | 测量和验证工具（不是正常游戏用的），见 [devtools/README.md](devtools/README.md) |
 | `REPORT.md` | 实测报告：全部数字、条件和基线，哪些修复是前人做过的、哪些是新的 |
 | `CHANGELOG.md` | 两个条目的更新日志 |
 
 这两个插件 0.1.x 用过，0.2.0 起由 Civ6DllMods 基础插件里的同等功能取代（城市扫图和同步表修复已移植进 Civ6DllMods），所以源码从 `plugins/` 移到了 `archive/plugins/`。
-0.2.2 随附的 Civ6Perf_GameCore 只有巨作一项，源码在 `full/GameCore/`。
+基础插件暂时移除后，0.2.3 又随附这两个插件（0.1.1 的文件，原样）；源码仍在 `archive/plugins/`，路径不变。
 
 ### 开发工具（`devtools/`）
 
@@ -310,7 +305,7 @@ python devtools\db_diff.py a.sqlite b.sqlite
 ### 致谢
 
 感谢 利牙菠萝 的赞助。本项目在 Claude 的帮助下完成。感谢 [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 和它的贡献者：基础插件是大家的共同成果
-（0.2.0 随附，暂时移除，修复版发布后加回），跳过人类巨作搜索这一项最早由它的 GreatWorkOptimizer 实现。感谢 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 的作者同意
+（0.2.0 随附，暂时移除），跳过人类巨作搜索这一项最早由它的 GreatWorkOptimizer 实现。感谢 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 的作者同意
 完整版随附加载器。
 
 ### 许可
@@ -329,7 +324,7 @@ them**. MIT licensed (except the Civ6DllLoader files bundled with the full editi
 | Item | Version | Needs | What it does |
 |---|---|---|---|
 | **Civ6 Performance (Compatible)** (`Civ6Performance/` at the root) | 0.2.0 | nothing; pure SQL and Lua | faster new-game and save loading with large mod sets, no lag in the Load/Save screens, faster turns with Harmony in Diversity. Game results unchanged; works together with DLL mods that replace the GameCore |
-| **Civ6 Performance (Full)** (`full/`) | 0.2.2 | nothing extra: [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 included | everything in the Compatible edition + this repository's own GameCore plugin Civ6Perf_GameCore: skips the great-work search the game runs for the human every turn for nothing. Game results unchanged. The [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base plugin is temporarily removed and comes back with its fixed release (see below) |
+| **Civ6 Performance (Full)** (`full/`) | 0.2.3 | nothing extra: [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5 included | everything in the Compatible edition + this repository's own two plugins (the 0.1.1 files, unchanged): skip of the great-work search the game runs for the human for nothing, city scan, sync table fix; much shorter late-game GameCore turn time and save loading. Game results unchanged. The [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base plugin is temporarily removed (see below) |
 
 **Measured gain of each fix** (the author's PC, full Harmony in Diversity + about a hundred mods, late-game save around turn 80;
 the new-game and Load-screen rows are from a small-map new game)
@@ -341,15 +336,13 @@ the new-game and Load-screen rows are from a small-map new game)
 | | Clicking a save in the Load screen (new) | 1.3–1.5 s | **0.12–0.39 s** |
 | | Harmony in Diversity Lua at the human turn start (Lua fix, new) | 15.1 s | **5.7 s** |
 | Full edition only | Great-work search the game runs for the human every turn (skipped; done before by Civ6DllMods) | 94–160 s | **0 s** |
-| Back with the base plugin (not in 0.2.2) | One late-game turn, great works already skipped (city scan + sync table fix) | 57.8 s | 33.5 s |
-| | Loading a save (sync table fix) | 143 s | 79 s |
-| All 0.1.x plugins together (not in 0.2.2) | GameCore time of one late-game turn | 218 s | 33.5 s |
-| | End Turn until it is really your turn | 202 s | 56 s |
+| | One late-game turn, great works already skipped (city scan + sync table fix) | 57.8 s | **33.5 s** |
+| | Loading a save (sync table fix) | 143 s | **79 s** |
+| **Full edition, all together** | **GameCore time of one late-game turn** | **218 s** | **33.5 s** |
+| | **End Turn until it is really your turn** | **202 s** | **56 s** |
 
-The last three parts were measured with this project's own 0.1.x plugins (Civ6Perf_GameCore, Civ6Perf_SyncFix). The full
-edition 0.2.2 carries only the great-work skip (this repository's own Civ6Perf_GameCore, same method); the city scan
-and the sync table fix are in the Civ6DllMods base plugin (ported there from those plugins), which is temporarily removed, so
-0.2.2 does not have those two speed-ups and the numbers of the last two parts do not apply for now.
+The "full edition" rows were measured with this project's own 0.1.x plugins (Civ6Perf_GameCore, Civ6Perf_SyncFix). The full
+edition 0.2.3 ships exactly these two plugins of 0.1.1, byte-identical.
 
 **Enable only one of the two items.** Do not enable both. Prefer the Full edition; if it causes compatibility problems (for
 example a crash, or another mod stops working), use the Compatible edition instead.
@@ -469,16 +462,16 @@ files are loaded at startup). The loading part and the Lua fix work from the nex
 
 ### Item 2: Civ6 Performance (Full)
 
-**Full edition 0.2.2 = all Lua/SQL of the Compatible edition (byte-identical) + this repository's own GameCore plugin
-Civ6Perf_GameCore 0.2.2 + the loader [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5** (DX11 and DX12): subscribe and play,
-nothing else to install. How it is put together: [full/README.md](full/README.md).
+**Full edition 0.2.3 = all Lua/SQL of the Compatible edition (byte-identical) + this repository's own two plugins
+Civ6Perf_GameCore and Civ6Perf_SyncFix (the 0.1.1 files, byte-identical) + the loader [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5** (DX11
+and DX12): subscribe and play, nothing else to install. How it is put together: [full/README.md](full/README.md).
 
 **The Civ6DllMods base plugin is temporarily removed.** 0.2.0 bundled the [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base plugin 1.0.0.4.
 Players reported wrong character colours, broken borders and a multiplayer crash on entering the Medieval Era, caused by two
 of its modules (UnlockModelLimit: DX11 buffers never released, handle exhaustion; GreatWorkOptimizer: nondeterministic skip,
 multiplayer desync). 0.2.1 removed the base plugin as a hotfix, and a fix was sent to its authors (<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>).
-0.2.2 brings back the great-work skip with our own plugin; the base plugin comes back once its authors publish the
-fixed release, together with the city scan and sync table speed-ups.
+0.2.2 brought back the great-work skip with our own plugin; 0.2.3 puts the two 0.1.1 plugins back unchanged, so all
+three speed-ups are back. Adding the base plugin back will be considered once its authors publish the fixed release.
 
 **Default: automatic install.** Subscribe, enable this item and start a game (new or loaded). If the loader is not installed
 yet, the first game installs it and asks you to restart the game; restart once and that's it, the loader updates itself from
@@ -533,39 +526,34 @@ Check in this order:
 **To remove the loader**: first disable this item (while it is enabled, the shell installs the loader again in the next game),
 then click "uninstall loader" at the bottom of the main-menu gear panel, or just delete that `winmm.dll`.
 
-#### GameCore plugin Civ6Perf_GameCore 0.2.2
+#### This repository's own two plugins (the 0.1.1 files)
 
-| File (in `Binaries\Win64\Plugins\GameCore\` of the mod folder) | Version | sha256 |
+| File (in `Binaries\Win64\Plugins\` of the mod folder) | File version | sha256 |
 |---|---|---|
-| `Civ6Perf_GameCore.dll` (GameCore plugin, loaded per game) | 0.2.2 | `3b1d2805f8791b41867ea66ef4c4340a521747a7c63e66bd11377dedd113f8af` |
-| `Civ6Perf_GameCore.ini` (settings, `SkipHumanGreatWorks=1`) | | `f694e549c0c9ce35efff049a4f7655f1dfd84cacec878968810a686a7af27684` |
+| `GameCore\Civ6Perf_GameCore.dll` (GameCore plugin, loaded per game) | 0.1.0 | `f8ddb7b13b21574280d852b5f7740d3460e3c3e3e473a66dad9857f2862790fd` |
+| `GameCore\Civ6Perf_GameCore.ini` (settings) | | `a6ccea1dccc255a453366e878de6c7970d28d32211cd25a7c333c642e716b51d` |
+| `Global\Civ6Perf_SyncFix.dll` (Global plugin, loaded at game start) | 0.1.0 | `42d46af6fedf246e64edc4ce736a0a67e28f4a8511dd8903adf0642d6dcdbedc` |
+| `Global\Civ6Perf_SyncFix.ini` (settings) | | `e35d327bcc5ba3c3a4040ad3d8d211146bec50f31600e6c4e6506104c7e5930a` |
 
-One function, `SkipHumanGreatWorks`: every turn the game also runs the "great work collection analysis" for human players (one
-run measured 93.9 s on turn 80 of the author's late-game save) and never applies its result to them. For humans the plugin
-only calls `CalculateGreatWorkValues` and sets the job's done flag (the same step the base game does at the end of that
-analysis) and skips the search itself; AI players are unchanged and **game results are the same as in the base game**. Same
-method as the plugin of the same name in 0.1.x; the GreatWorkOptimizer of Civ6DllMods did this first. It does not touch
-graphics or rendering. If another plugin already hooks the same address, this plugin steps back and logs it. Source, offline
-test and build script: [full/GameCore/](full/README.md) (`/Brepro`, rebuilds the DLL above byte for byte). Log:
-`Logs\Civ6Perf_GameCore.log` (one line per turn) and `Civ6DllLoader_Loader.log`; the automatic install is logged in
-`Logs\Civ6DllLoader_Shell.log`.
+All four files are byte-identical to the ones shipped with 0.1.1 (the header of both inis still names the mod as it was called
+then, "Civ6 Performance - Optional Plugins 0.1.1"). Source, offline tests and build scripts: [archive/plugins/](archive/plugins/README.md)
+(`/Brepro`, rebuilds both DLLs byte for byte). Three functions; **none of them changes game results**, graphics or rendering:
 
-#### Civ6DllMods base plugin (temporarily removed)
-
-The three performance modules of the base plugin 1.0.0.4 bundled with 0.2.0 (the speed-ups that come back with it):
-
-| Module | What it does | Origin |
+| Function | What it does | Origin |
 |---|---|---|
-| GreatWorkOptimizer (GameCore plugin) | skips the great-work search for humans, as above | done first by Civ6DllMods; `SkipHumanGreatWorks` of 0.1.x and 0.2.2 does the same |
-| CityPlotScan (GameCore plugin) | when a plot changes owner or improvement, "city has improved resource" requirements no longer scan the whole map, only the plot that changed | written by this repository's author (`FastPlotChangedRequirement` of 0.1.x), ported into the base plugin |
-| SyncArchiveIndex (Global plugin) | registering or unregistering a modifier no longer compares along a chain tens of thousands long; faster save loading, turn processing and quitting to the main menu | written by this repository's author (the sync table fix of 0.1.x), ported into the base plugin |
+| `SkipHumanGreatWorks` (Civ6Perf_GameCore) | every turn the game also runs the "great work collection analysis" for human players (one run measured 93.9 s on turn 80 of the author's late-game save) and never applies its result to them; for humans the plugin only calls `CalculateGreatWorkValues` and sets the job's done flag (the same step the base game does at the end of that analysis) and skips the search itself; AI players are unchanged | done first by the GreatWorkOptimizer of Civ6DllMods |
+| `FastPlotChangedRequirement` (Civ6Perf_GameCore, city scan) | when a plot changes owner or improvement, "city has improved resource" requirements no longer scan the whole map; the game's own test is applied to the changed plot only, with the same count, order and arguments of requirement updates as in the base game | written by this repository's author (later ported into CityPlotScan of the Civ6DllMods base plugin) |
+| sync table fix (Civ6Perf_SyncFix, Global plugin) | registering or unregistering a modifier no longer compares along a chain tens of thousands long; faster save loading, turn processing and quitting to the main menu; a full table check at the start of every burst switches the fast path off on any difference | written by this repository's author (later ported into SyncArchiveIndex of the Civ6DllMods base plugin) |
 
-The base plugin also fixes several base-game bugs and adds interfaces for mod authors, and its bug fixes change game results; when it comes back, the texts will say so.
+Because one of them is a Global plugin, both "enable global plugins" and "enable GameCore plugins" must be ticked in the
+main-menu gear panel. Each part can be switched off in its ini. If another plugin already hooks the same address, that part
+steps back and logs it. Logs: `Logs\Civ6Perf_GameCore.log` (one line per turn), `Logs\Civ6Perf_SyncFix.log` and
+`Civ6DllLoader_Loader.log`; the automatic install is logged in `Logs\Civ6DllLoader_Shell.log`.
 
 #### Measured (the author's PC, this project's own 0.1.x plugins)
 
 Measured with the two plugins of 0.1.x (same conditions as above: full Harmony in Diversity, the author's late-game save around
-turn 80; 2026-12-13 and 2026-12-14). 0.2.2 has only the great-work skip (same method); the city scan and the sync table fix come back with the base plugin, so the numbers below that include them do not apply for now.
+turn 80; 2026-12-13 and 2026-12-14). 0.2.3 ships exactly these two plugins of 0.1.1.
 
 | GameCore time of one late-game turn (turn 81) | s |
 |---|---|
@@ -593,19 +581,17 @@ Numbers are from one PC and one save; with fewer mods or a smaller map the gain 
 #### How the results were checked
 
 - Verify modes of 0.1.x: the city scan compared 500,000 fast checks and the sync table fix about 74,000 register/unregister
-  operations, **0 mismatches**; the whole-table audit passed on every burst. The base plugin's modules use the same method; its
-  sync table module keeps the per-burst audit (a difference switches the fast path off).
+  operations, **0 mismatches**; the whole-table audit passed on every burst.
 - Turns 79–82 of the test save: the player statistics (`Player_Stats.csv`) of the same turn and player were identical across
   the test runs (different plugin sets); the control run without plugins covers turns 79–80.
-- Source, offline tests and address-check scripts of the 0.1.x plugins are archived in [archive/plugins/](archive/plugins/README.md)
-  (they rebuild the DLLs released in 0.1.1 byte for byte); the base plugin's source is in Civ6DllMods.
-- Civ6Perf_GameCore of 0.2.2: the offline test ([full/GameCore/](full/README.md), `build.ps1 -Test`) passes; an in-game test with
-  the same set of files as 0.2.2: 21 turns single player, no errors (the Medieval Era was not reached; multiplayer not tested).
+- Source, offline tests and address-check scripts of the two plugins are in [archive/plugins/](archive/plugins/README.md) (they
+  rebuild the DLLs released in 0.1.1 byte for byte); the DLLs of 0.2.3 are those 0.1.1 files. The 0.2.3
+  set of files as a whole has not been tested in game separately.
 - This is what the author checked, not a guarantee.
 
 #### Install
 
-1. **Steam Workshop**: subscribe and enable it in Additional Content. **Zip**: download `Civ6PerformancePlugins-0.2.2.zip`
+1. **Steam Workshop**: subscribe and enable it in Additional Content. **Zip**: download `Civ6PerformancePlugins-0.2.3.zip`
    from [Releases](https://github.com/bingyang1132/civ6-performance/releases), extract the `Civ6PerformancePlugins` folder into
    `Documents\My Games\Sid Meier's Civilization VI\Mods\` and enable it.
 2. Start a game. If the loader is not installed yet, it installs itself and asks for a restart; restart once (if the
@@ -616,29 +602,30 @@ Numbers are from one PC and one save; with fewer mods or a smaller map the gain 
 #### Compatibility, multiplayer, uninstall
 
 - **Use either this or the Compatible edition**, see the top of this page.
-- **Current game build only** (Steam 1.0.12.74, Gathering Storm rules). On another version the plugin stays inactive and the
+- **Current game build only** (Steam 1.0.12.74, Gathering Storm rules). On another version the plugins stay inactive and the
   log says why.
-- **Multiplayer is untested**; all players should use the same mods.
+- **Multiplayer is untested**; every player must run the same plugins with the same settings.
 - **Cannot be used together with DLL mods that replace the GameCore** (use the Compatible edition for that): c6se mods and similar change the `GameCores` table so that the game loads their own whole GameCore. Once the loader is installed and any GameCore plugin is enabled, the original GameCore is loaded when a game starts, so those mods are not loaded (`Civ6DllLoader_Loader.log`: `LoadDLL: N GameCore plugin candidate(s), taking over`).
 - **Exception**: c6se-based DLL mods can be used in the same game with the [c6se Plugin Bridge](https://steamcommunity.com/sharedfiles/filedetails/?id=3858593430) ([GitHub](https://github.com/bingyang1132/civ6-c6se-plugin-bridge)).
 - **Compatible with other Civ6DllLoader plugins**: if two plugins hook the same address only one takes effect, and the log says so.
 - `AffectsSavedGames=0`: saves do not depend on this mod; disable or delete it at any time, then restart the game.
-  0.2.2 does not change game results.
+  0.2.3 does not change game results.
 
 ### Repository layout
 
 | Path | Contents |
 |---|---|
 | `Civ6Performance/` | the mod folder of item 1 (same as on the Workshop and in the zip) |
-| `full/` | item 2 (full edition): how it is put together, the source of its GameCore plugin (`full/GameCore/`) and the mod's own text files (modinfo, readme, ini, `Config.sql`, ...; no binaries, no second copy of the Compatible edition's Lua/SQL) |
-| `archive/plugins/` | archive: source and offline tests of our own two 0.1.x plugins (Civ6Perf_GameCore, Civ6Perf_SyncFix), see [archive/plugins/README.md](archive/plugins/README.md) |
+| `full/` | item 2 (full edition): how it is put together, and the mod's own text files (modinfo, readme, both plugin inis, `Config.sql`, ...; no binaries, no second copy of the Compatible edition's Lua/SQL) |
+| `archive/plugins/` | source and offline tests of the two plugins the full edition ships (Civ6Perf_GameCore, Civ6Perf_SyncFix), see [archive/plugins/README.md](archive/plugins/README.md) |
 | `devtools/` | measuring and verification tools (not for normal play), see [devtools/README.md](devtools/README.md) |
 | `REPORT.md` | measurement report: all numbers with conditions and baselines; which fixes were done before and which are new |
 | `CHANGELOG.md` | changelog of both items |
 
 These two plugins were used in 0.1.x; from 0.2.0 on the equivalent functions of the Civ6DllMods base plugin replace them (the
 city scan and the sync table fix were ported into Civ6DllMods), so their source moved from `plugins/` to `archive/plugins/`.
-The Civ6Perf_GameCore shipped with 0.2.2 has only the great-work skip; its source is in `full/GameCore/`.
+With the base plugin temporarily removed, 0.2.3 ships these two plugins again (the 0.1.1 files, unchanged); their
+source stays in `archive/plugins/`.
 
 ### Developer tools (`devtools/`)
 
@@ -655,7 +642,7 @@ Give the game folder with `--game` or the `CIV6_GAME_DIR` environment variable.
 ### Thanks
 
 Thanks to 利牙菠萝 for sponsoring this work. Made with the help of Claude. Thanks to [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) and its
-contributors: the base plugin is their joint work (bundled with 0.2.0, temporarily removed, back with the fixed release), and
+contributors: the base plugin is their joint work (bundled with 0.2.0, temporarily removed), and
 skipping the human great-work search was first done by its GreatWorkOptimizer. Thanks to the author of [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) for allowing the full edition to
 include the loader.
 

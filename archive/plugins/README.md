@@ -1,31 +1,32 @@
-# 归档：0.1.x 的两个插件 / Archive: the two plugins of 0.1.x
+# 0.1.x 的两个插件（完整版 0.2.3 随附） / The two plugins of 0.1.x (shipped with the Full edition 0.2.3)
 
 [中文](#中文) | [English](#english)
 
 ## 中文
 
-**这两个插件 0.1.x 用过，0.2.0 起由 [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件里的同等功能取代，城市扫图和同步表修复已移植进
-Civ6DllMods。** 这里保留它们的源码（0.1.1 发布时的样子），供参考和核对。“文明6性能优化（完整版）” 0.2.2 不随附这两个 0.1.x 的 DLL；
-它随附的 Civ6Perf_GameCore 0.2.2 只有巨作一项，是从这里的 GameCore 源码去掉城市扫图生成的，源码见 [`full/GameCore/`](../../full/README.md)。
+**“文明6性能优化（完整版）” 0.2.3 随附的两个插件 DLL 就是这里的源码编译出来的，和 0.1.1 发布的文件逐字节相同**（组成见
+[`full/README.md`](../../full/README.md)）。这里是它们 0.1.1 发布时的源码、离线测试和构建脚本。0.2.0–0.2.2 曾改用
+[Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件里的同等功能（城市扫图和同步表修复已移植进 Civ6DllMods）；基础插件暂时移除后，0.2.3
+把这两个插件原样放回来。文件夹名 `archive/` 保留，免得旧链接失效。
 
-| 0.1.x 插件里的功能 | 现在在基础插件里的模块 |
+| 0.1.x 插件里的功能 | 基础插件里的同等模块 |
 |---|---|
 | `Civ6Perf_GameCore.dll`：SkipHumanGreatWorks（跳过替人类跑的巨作搜索；Civ6DllMods 先做的） | GreatWorkOptimizer |
 | `Civ6Perf_GameCore.dll`：FastPlotChangedRequirement（城市扫图） | CityPlotScan（移植自本插件） |
 | `Civ6Perf_SyncFix.dll`：同步表修复 | SyncArchiveIndex（移植自本插件） |
 
-最后一次发布是“文明6性能优化-可选插件” 0.1.1（两个 DLL 的文件版本 0.1.0）。
+这两个 DLL 随“文明6性能优化-可选插件” 0.1.1 发布（文件版本 0.1.0），完整版 0.2.3 随附的是同样的文件。
 
 | 目录 | 内容 |
 |---|---|
 | `GameCore/src/` | `Civ6Perf_GameCore.dll`（游戏核心插件，每局加载）：SkipHumanGreatWorks、FastPlotChangedRequirement |
 | `GameCore/test/` | 离线测试：假加载器 + 假内存映像，不运行游戏代码 |
 | `GameCore/tools/verify_targets.py` | 按 `src/AggrTargets.h` 逐字节核对 `GameCore_XP2_FinalRelease.dll`（只读）；装了 capstone 时还做反汇编检查 |
-| `GameCore/Civ6Perf_GameCore.ini` | 0.1.x 发布时随附的设置文件（各项说明在文件里） |
+| `GameCore/Civ6Perf_GameCore.ini` | 0.1.x 发布时随附的设置文件（各项说明在文件里；完整版 0.2.3 随附同一文件） |
 | `SyncFix/src/` | `Civ6Perf_SyncFix.dll`（全局插件，游戏启动时加载）：同步表修复 |
 | `SyncFix/test/` | 离线测试：从磁盘只读两个游戏 exe，对真实字节运行插件的检查 |
 | `SyncFix/tools/gen_targets.py` | 核对两个游戏 exe 并生成 `src/SyncFixTargets.h`；`--check` 只核对不写 |
-| `SyncFix/Civ6Perf_SyncFix.ini` | 0.1.x 发布时随附的设置文件 |
+| `SyncFix/Civ6Perf_SyncFix.ini` | 0.1.x 发布时随附的设置文件（完整版 0.2.3 随附同一文件） |
 | `build.ps1`、`test.ps1` | 构建两个 DLL（输出到 `bin\`）/ 构建并运行两个离线测试 |
 
 ### 构建和核对
@@ -55,30 +56,31 @@ MIT，见 [LICENSE](../../LICENSE)。
 
 ## English
 
-**These two plugins were used in 0.1.x. From 0.2.0 on, the equivalent functions of the [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base
-plugin replace them; the city scan and the sync table fix were ported into Civ6DllMods.** Their source is kept here for
-reference and comparison (as released with 0.1.1). "Civ6 Performance (Full)" 0.2.2 does not ship these two 0.1.x DLLs;
-the Civ6Perf_GameCore 0.2.2 it ships has only the great-work skip and is generated from the GameCore source here
-with the city scan left out; its source is in [`full/GameCore/`](../../full/README.md).
+**The two plugin DLLs shipped with "Civ6 Performance (Full)" 0.2.3 are built from the source here and are byte-identical to
+the files released with 0.1.1** (how the mod is put together: [`full/README.md`](../../full/README.md)). This folder holds their
+source, offline tests and build scripts as released with 0.1.1. 0.2.0 to 0.2.2 used the equivalent functions of the
+[Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base plugin instead (the city scan and the sync table fix were ported into Civ6DllMods); with the
+base plugin temporarily removed, 0.2.3 puts these two plugins back unchanged. The folder name `archive/` is kept so
+that old links keep working.
 
-| Function in the 0.1.x plugins | Module in the base plugin now |
+| Function in the 0.1.x plugins | Equivalent module in the base plugin |
 |---|---|
 | `Civ6Perf_GameCore.dll`: SkipHumanGreatWorks (skips the great-work search run for humans; done first by Civ6DllMods) | GreatWorkOptimizer |
 | `Civ6Perf_GameCore.dll`: FastPlotChangedRequirement (city scan) | CityPlotScan (ported from this plugin) |
 | `Civ6Perf_SyncFix.dll`: sync table fix | SyncArchiveIndex (ported from this plugin) |
 
-The last release was "Civ6 Performance - Optional Plugins" 0.1.1 (file version of both DLLs: 0.1.0).
+Both DLLs were released with "Civ6 Performance - Optional Plugins" 0.1.1 (file version 0.1.0); the Full edition 0.2.3 ships the same files.
 
 | Folder | Contents |
 |---|---|
 | `GameCore/src/` | `Civ6Perf_GameCore.dll` (GameCore plugin, loaded per game): SkipHumanGreatWorks, FastPlotChangedRequirement |
 | `GameCore/test/` | offline test: fake loader and fake memory image, no game code runs |
 | `GameCore/tools/verify_targets.py` | checks `GameCore_XP2_FinalRelease.dll` byte by byte against `src/AggrTargets.h` (read only); disassembly checks when capstone is installed |
-| `GameCore/Civ6Perf_GameCore.ini` | the settings file shipped with 0.1.x (every option is explained in it) |
+| `GameCore/Civ6Perf_GameCore.ini` | the settings file shipped with 0.1.x (every option is explained in it; the Full edition 0.2.3 ships the same file) |
 | `SyncFix/src/` | `Civ6Perf_SyncFix.dll` (Global plugin, loaded at game start): sync table fix |
 | `SyncFix/test/` | offline test: reads both game executables from disk (read only) and runs the plugin's checks on the real bytes |
 | `SyncFix/tools/gen_targets.py` | checks both game executables and writes `src/SyncFixTargets.h`; `--check` only checks |
-| `SyncFix/Civ6Perf_SyncFix.ini` | the settings file shipped with 0.1.x |
+| `SyncFix/Civ6Perf_SyncFix.ini` | the settings file shipped with 0.1.x (the Full edition 0.2.3 ships the same file) |
 | `build.ps1`, `test.ps1` | build both DLLs (output in `bin\`) / build and run both offline tests |
 
 ### Build and compare
