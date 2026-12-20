@@ -304,7 +304,11 @@ python devtools\db_diff.py a.sqlite b.sqlite
 
 ### 致谢
 
-感谢 利牙菠萝 的赞助。本项目在 Claude 的帮助下完成。感谢 [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 和它的贡献者：基础插件是大家的共同成果
+感谢 利牙菠萝 的赞助。
+
+感谢 Claude 的协助。此致谢仅针对这份工作本身，不代表对任何公司的认可。
+
+感谢 [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 和它的贡献者：基础插件是大家的共同成果
 （0.2.0 随附，暂时移除），跳过人类巨作搜索这一项最早由它的 GreatWorkOptimizer 实现。感谢 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 的作者同意
 完整版随附加载器。
 
@@ -641,7 +645,11 @@ Give the game folder with `--game` or the `CIV6_GAME_DIR` environment variable.
 
 ### Thanks
 
-Thanks to 利牙菠萝 for sponsoring this work. Made with the help of Claude. Thanks to [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) and its
+Thanks to 利牙菠萝 for sponsoring this work.
+
+Thanks to Claude for its help. This credit is for the work itself and is not an endorsement of any company.
+
+Thanks to [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) and its
 contributors: the base plugin is their joint work (bundled with 0.2.0, temporarily removed), and
 skipping the human great-work search was first done by its GreatWorkOptimizer. Thanks to the author of [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) for allowing the full edition to
 include the loader.

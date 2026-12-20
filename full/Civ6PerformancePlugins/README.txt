@@ -69,7 +69,8 @@ Base\Binaries\Win64Steam\ 文件夹（Steam 库里右键文明6 →“管理”�
 说明、实测报告和源码：https://github.com/bingyang1132/civ6-performance（实测报告：REPORT.md）
 感谢 Civ6DllMods 的贡献者（https://github.com/Civ6DllCommunity/Civ6DllMods；基础插件暂时移除；跳过巨作这一项是它先做的）
 和 Civ6DllLoader 的作者（https://github.com/sociometry/Civ6DllLoader）。
-感谢 利牙菠萝 的赞助。本模组在 Claude（Anthropic 的 AI）的帮助下完成。
+感谢 利牙菠萝 的赞助。
+感谢 Claude 的协助。此致谢仅针对这份工作本身，不代表对任何公司的认可。
 
 English
 -------
@@ -161,7 +162,8 @@ Uninstall: saves do not depend on it (AffectsSavedGames=0); disable or delete it
 Details, measurement report (REPORT.md) and source: https://github.com/bingyang1132/civ6-performance
 Thanks to the contributors of Civ6DllMods (https://github.com/Civ6DllCommunity/Civ6DllMods; the base plugin is temporarily removed; the great-work skip
 was done first there) and the author of Civ6DllLoader (https://github.com/sociometry/Civ6DllLoader).
-Thanks to 利牙菠萝 for sponsoring this work. Made with the help of Claude (Anthropic's AI).
+Thanks to 利牙菠萝 for sponsoring this work.
+Thanks to Claude for its help. This credit is for the work itself and is not an endorsement of any company.
 
 License: MIT (LICENSE.txt) for this mod's own files, except the two Civ6DllLoader files (THIRD_PARTY_Civ6DllLoader.txt).
 UI/FrontEnd/LoadSaveMenu_Shared.lua is a modified copy of a game file
