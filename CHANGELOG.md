@@ -2,6 +2,23 @@
 
 两个条目共用这个仓库。实测数字和条件见 [REPORT.md](REPORT.md)。 / Both items share this repository. Measurements and conditions: [REPORT.md](REPORT.md).
 
+## 完整版 / Full 0.2.2（2026-12-20）
+
+- 恢复“跳过替你白算的巨作摆放”：随附本项目自己的游戏核心插件 `Civ6Perf_GameCore.dll` 0.2.2（和 `Civ6Perf_GameCore.ini`），只有一项 SkipHumanGreatWorks，和 0.1.x 相同的做法：对人类玩家只调用 `CalculateGreatWorkValues` 并设置任务完成标记，跳过巨作搜索；AI 不变，**游戏结果与原版相同**。源码、离线测试和可复现的构建脚本在 [full/GameCore/](full/README.md)。这一项是 Civ6DllMods 的 GreatWorkOptimizer 先做的。
+- [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件仍暂时移除：0.2.0 中人物颜色异常、边境线异常和联机进封建时代崩溃来自基础插件的两个模块（UnlockModelLimit：DX11 缓冲区没有释放，句柄耗尽；GreatWorkOptimizer：跳过与否不确定，联机不同步），修复已提交给作者（<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>）。作者发布修复版后再加回，届时城市扫图和同步表提速一起回来。
+- 现在的完整版不改变游戏结果。Lua/SQL 和加载器（Civ6DllLoader 1.5.5）与 0.2.0 相同。兼容版仍是 0.2.0，没有变化。
+- 实机测试（和 0.2.2 相同组成）：单人 21 回合，没有报错；没有玩到封建时代，联机没有测试。更新后请完全退出游戏再启动。
+
+- The skip of the great-work placement computed for you for nothing is back: the mod bundles this project's own GameCore plugin `Civ6Perf_GameCore.dll` 0.2.2 (with `Civ6Perf_GameCore.ini`), one function, SkipHumanGreatWorks, the same method as 0.1.x: for human players it only calls `CalculateGreatWorkValues` and sets the job's done flag, skipping the great-work search; AI unchanged, **game results the same as in the base game**. Source, offline test and a reproducible build script are in [full/GameCore/](full/README.md). The GreatWorkOptimizer of Civ6DllMods did this first.
+- The [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base plugin is still temporarily removed: the wrong character colours, broken borders and multiplayer crash on entering the Medieval Era in 0.2.0 came from two of its modules (UnlockModelLimit: DX11 buffers never released, handle exhaustion; GreatWorkOptimizer: nondeterministic skip, multiplayer desync); a fix was sent to its authors (<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>). It comes back once they publish the fixed release, together with the city scan and sync table speed-ups.
+- The Full edition currently does not change game results. Lua/SQL and the loader (Civ6DllLoader 1.5.5) are the same as in 0.2.0. The Compatible edition stays 0.2.0, unchanged.
+- In-game test (same set of files as 0.2.2): 21 turns single player, no errors; the Medieval Era was not reached, multiplayer not tested. After updating, quit the game completely and restart.
+
+## 完整版 / Full 0.2.1（紧急更新 / hotfix, 2026-12-19）
+
+- 暂时移除 Civ6DllMods 基础插件（两个 DLL 和 `THIRD_PARTY_Civ6DllMods.txt`）：有玩家反馈启用后人物颜色异常、边境线异常，以及联机进入封建时代时崩溃。完整版这时的效果与兼容版相同（读档页、开局加载、和而不同 Lua 修复仍在）。只在创意工坊更新，没有单独的压缩包。
+- The Civ6DllMods base plugin (both DLLs and `THIRD_PARTY_Civ6DllMods.txt`) was temporarily removed: players reported wrong character colours, broken borders and a multiplayer crash on entering the Medieval Era. The Full edition then had the same effect as the Compatible edition (load screen, faster mod loading, HD Lua fix). Workshop update only, no separate zip.
+
 ## 0.2.0（两个条目 / both items, 2026-12-19）
 
 两个条目改成同一个模组的两个版本，**二选一**：

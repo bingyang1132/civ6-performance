@@ -5,7 +5,8 @@
 ## 中文
 
 **这两个插件 0.1.x 用过，0.2.0 起由 [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件里的同等功能取代，城市扫图和同步表修复已移植进
-Civ6DllMods。** 这里保留它们的源码，供参考和核对；“文明6性能优化（完整版）” 0.2.0 不再随附它们。
+Civ6DllMods。** 这里保留它们的源码（0.1.1 发布时的样子），供参考和核对。“文明6性能优化（完整版）” 0.2.2 不随附这两个 0.1.x 的 DLL；
+它随附的 Civ6Perf_GameCore 0.2.2 只有巨作一项，是从这里的 GameCore 源码去掉城市扫图生成的，源码见 [`full/GameCore/`](../../full/README.md)。
 
 | 0.1.x 插件里的功能 | 现在在基础插件里的模块 |
 |---|---|
@@ -56,7 +57,9 @@ MIT，见 [LICENSE](../../LICENSE)。
 
 **These two plugins were used in 0.1.x. From 0.2.0 on, the equivalent functions of the [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base
 plugin replace them; the city scan and the sync table fix were ported into Civ6DllMods.** Their source is kept here for
-reference and comparison; "Civ6 Performance (Full)" 0.2.0 no longer ships them.
+reference and comparison (as released with 0.1.1). "Civ6 Performance (Full)" 0.2.2 does not ship these two 0.1.x DLLs;
+the Civ6Perf_GameCore 0.2.2 it ships has only the great-work skip and is generated from the GameCore source here
+with the city scan left out; its source is in [`full/GameCore/`](../../full/README.md).
 
 | Function in the 0.1.x plugins | Module in the base plugin now |
 |---|---|

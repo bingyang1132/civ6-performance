@@ -1,13 +1,18 @@
-文明6性能优化（完整版） / Civ6 Performance (Full)   0.2.0
+文明6性能优化（完整版） / Civ6 Performance (Full)   0.2.2
 =====================================================================
 
 中文
 ----
-完整版 = 兼容版“文明6性能优化（兼容版）”的全部内容 + Civ6DllMods 基础插件（https://github.com/Civ6DllCommunity/Civ6DllMods）
+0.2.2：恢复“跳过替你白算的巨作摆放”（本模组自己的插件 Civ6Perf_GameCore，和 0.1.x 相同的做法，不改变游戏结果）。
+Civ6DllMods 基础插件仍暂时移除：0.2.0 中人物颜色异常、边境线异常和联机进封建时代崩溃来自基础插件的两个模块，
+已提交修复给作者（https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7），作者发布修复版后再加回（届时城市扫图和同步表提速一起回来）。
+更新后请完全退出游戏再启动。
+
+完整版 = 兼容版“文明6性能优化（兼容版）”的全部内容 + 本模组自己的游戏核心插件 Civ6Perf_GameCore 0.2.2
 + 加载器 Civ6DllLoader 1.5.5（https://github.com/sociometry/Civ6DllLoader，DX11 和 DX12 都支持，经加载器作者同意随附，不用另外安装）。
 
 和兼容版二选一：
-  - 完整版快得多，但需要加载器，并且会改变游戏结果（见下面“基础插件”）。
+  - 完整版多了跳过巨作摆放，后期回合更快，但需要加载器。两个版本都不改变游戏结果。
   - 兼容版不需要加载器，不改变游戏结果，可以和替换游戏核心的 DLL 模组同时使用。
   - 不要同时启用两个。优先用完整版（本模组）；如果遇到兼容性问题（例如崩溃，或导致其他模组失效），改用兼容版。
   - 以前两个都订阅的：更新后在“额外内容”里停用兼容版（或退订），只留完整版；想继续用兼容版的，停用本模组。
@@ -35,40 +40,46 @@ Base\Binaries\Win64Steam\ 文件夹（Steam 库里右键文明6 →“管理”�
 那里如果有旧版加载器的 version.dll，删掉。启动游戏，主菜单右上角出现齿轮按钮就装好了。
 卸载加载器：先停用本模组（启用着的话，下一局会把加载器装回来），再点主菜单齿轮面板里的“卸载加载器”，或删掉那个 winmm.dll。
 
-基础插件（Civ6DllMods，https://github.com/Civ6DllCommunity/Civ6DllMods）：
-  本模组带着它的两个 DLL，原样、原文件名，按其作者的分发方式随附（模组作者把它放进自己的模组，不需要授权；不单独发布）。
-  其他模组也带着基础插件时，加载器只加载版本最高的那一份。
-  性能部分：跳过游戏替人类玩家跑的巨作摆放计算（GreatWorkOptimizer）、地块变化时“城市拥有已改良资源”条件
-  只检查变化的那一格（CityPlotScan）、同步对象登记表不再沿长链表逐个比较（SyncArchiveIndex，读档和过回合更快）。
-  后两项是本模组作者写的，移植进了基础插件；巨作那一项是 Civ6DllMods 先做的。
-  基础插件还修复原版的若干缺陷，并为模组作者补充接口。其中的缺陷修复会改变游戏结果：联机时所有人必须用同一版本。
-  日志：Logs\Civ6DllLoader_Loader.log（[GreatWorkOptimizer]、[CityPlotScan]、[SyncArchiveIndex] 等行）。
+游戏核心插件 Civ6Perf_GameCore 0.2.2（本模组自己的，只有一项 SkipHumanGreatWorks）：
+  游戏每回合会替人类玩家也跑一遍“巨作收藏分析”（AI 自动摆放巨作的搜索；作者的和而不同后期存档上每回合 94–160 秒），
+  算出的方案对人类从不执行。插件对人类只计算巨作价值（原版在这项分析结尾做的同一步），跳过搜索本身；AI 玩家不受影响，
+  游戏结果和原版相同。和 0.1.x 的同名插件是同一个做法；这一项是 Civ6DllMods 的 GreatWorkOptimizer 先做的。
+  设置：Binaries\Win64\Plugins\GameCore\Civ6Perf_GameCore.ini（SkipHumanGreatWorks=1，改成 0 就关掉）。
+  日志：Logs\Civ6Perf_GameCore.log（每回合一行），加载状态也在 Logs\Civ6DllLoader_Loader.log 里。
+  不改画面和渲染。另一个插件已经接管同一处时，本插件让出，日志里写明。
+  Civ6DllMods 基础插件（https://github.com/Civ6DllCommunity/Civ6DllMods）暂时不在本模组里；它的城市扫图、同步表提速随修复版一起加回。
 
 内容：
   Civ6Performance_LuaFix.lua、SQL\、UI\FrontEnd\LoadSaveMenu_Shared.lua
                                  与兼容版逐字节相同（加载索引、读档页、和而不同 Lua 修复）
-  Binaries\Win64\Plugins\Global\Civ6BasePlugin_Global.dll       基础插件，游戏启动时加载
-  Binaries\Win64\Plugins\GameCore\Civ6BasePlugin_GameCore.dll   基础插件，每局加载（见 THIRD_PARTY_Civ6DllMods.txt）
+  Binaries\Win64\Plugins\GameCore\Civ6Perf_GameCore.dll、.ini   本模组的游戏核心插件和它的设置，每局加载
   Binaries\Win64\GameCore_XP2_Shell_FinalRelease.dll、Civ6DllLoader.runtime.dll
                                  Civ6DllLoader 1.5.5 的薄壳和加载器本体，原样随附（见 THIRD_PARTY_Civ6DllLoader.txt）
   Data\Civ6PerformancePlugins_Config.sql   还没装加载器时让游戏加载上面的薄壳，由它装好加载器
   Data\Civ6PerformancePlugins_InGame.txt    空标记文件（让游戏开局时带上本模组，上面的 sql 才会执行；不改任何游戏内容）
 自动安装的过程记在 Logs\Civ6DllLoader_Shell.log。
 只支持当前游戏版本（Steam 1.0.12.74）；版本不符时插件不生效并在日志里写明原因。联机没有测试过。
-卸载：存档不依赖本模组（AffectsSavedGames=0），随时可以停用或删除，之后重启游戏。基础插件的缺陷修复会改变游戏结果，
-同一个存档开不开本模组，之后的进程可能不同。
+卸载：存档不依赖本模组（AffectsSavedGames=0），随时可以停用或删除，之后重启游戏。现在的完整版不改变游戏结果。
 说明、实测报告和源码：https://github.com/bingyang1132/civ6-performance（实测报告：REPORT.md）
-感谢 Civ6DllMods 的贡献者（https://github.com/Civ6DllCommunity/Civ6DllMods）和 Civ6DllLoader 的作者（https://github.com/sociometry/Civ6DllLoader）。
+感谢 Civ6DllMods 的贡献者（https://github.com/Civ6DllCommunity/Civ6DllMods；基础插件暂时移除，修复版发布后加回；跳过巨作这一项是它先做的）
+和 Civ6DllLoader 的作者（https://github.com/sociometry/Civ6DllLoader）。
 感谢 利牙菠萝 的赞助。本模组在 Claude（Anthropic 的 AI）的帮助下完成。
 
 English
 -------
-Full edition = everything in the Compatible edition "Civ6 Performance (Compatible)" + the Civ6DllMods base plugin (https://github.com/Civ6DllCommunity/Civ6DllMods)
-+ the loader Civ6DllLoader 1.5.5 (https://github.com/sociometry/Civ6DllLoader; DX11 and DX12; included with its author's permission,
+0.2.2: the skip of the great-work placement computed for you for nothing is back (this mod's own plugin
+Civ6Perf_GameCore, the same method as 0.1.x, game results unchanged). The Civ6DllMods base plugin is still temporarily
+removed: the wrong character colours, broken borders and multiplayer crash on entering the Medieval Era in 0.2.0 came
+from two of its modules; a fix was sent to its authors (https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7), and it comes back once they publish the
+fixed release (bringing back the city scan and sync table speed-ups). After updating, quit the game completely and restart.
+
+Full edition = everything in the Compatible edition "Civ6 Performance (Compatible)" + this mod's own GameCore plugin
+Civ6Perf_GameCore 0.2.2 + the loader Civ6DllLoader 1.5.5 (https://github.com/sociometry/Civ6DllLoader; DX11 and DX12; included with its author's permission,
 nothing else to install).
 
 Use either the full or the Compatible edition:
-  - The full edition is much faster, but needs the loader and changes game results (see "Base plugin" below).
+  - The full edition adds the great-work skip, so late-game turns are faster, but needs the loader. Neither edition
+    changes game results.
   - The Compatible edition needs no loader, keeps game results unchanged and works together with DLL mods that replace
     the GameCore.
   - Do not enable both. Prefer the Full edition (this mod); if it causes compatibility problems (for example a crash,
@@ -106,23 +117,23 @@ delete it. Start the game; a gear button at the top right of the main menu means
 To remove the loader: first disable this mod (while it is enabled, the next game installs the loader again), then click
 "uninstall loader" in the main-menu gear panel, or delete that winmm.dll.
 
-Base plugin (Civ6DllMods, https://github.com/Civ6DllCommunity/Civ6DllMods):
-  This mod carries its two DLLs, unchanged and under their original names, the way its authors distribute it (mod
-  authors put it into their own mods, no permission needed; it is not released on its own). If other mods carry the
-  base plugin too, the loader loads only the highest version.
-  Performance: skips the great-work placement the game computes for human players (GreatWorkOptimizer); "city has an
-  improved resource" requirements test only the plot that changed (CityPlotScan); the sync object table no longer
-  compares along a long chain (SyncArchiveIndex: faster save loading and turns). The last two were written by this mod's
-  author and ported into the base plugin; the great-work skip was done first by Civ6DllMods.
-  The base plugin also fixes several base-game bugs and adds interfaces for mod authors. Its bug fixes change game results: everyone in a multiplayer game must
-  use the same version.
-  Log: Logs\Civ6DllLoader_Loader.log ([GreatWorkOptimizer], [CityPlotScan], [SyncArchiveIndex] and other lines).
+GameCore plugin Civ6Perf_GameCore 0.2.2 (this mod's own, one function: SkipHumanGreatWorks):
+  Every turn the game also runs the "great work collection analysis" for human players (the AI's great-work placement
+  search; 94-160 s per turn on the author's late-game HD save) and never applies its result to a human. The plugin
+  computes only the great-work values for humans (the same step the base game does at the end of that analysis) and
+  skips the search itself; AI players are unchanged and game results are the same as in the base game. Same method as
+  the plugin of the same name in 0.1.x; the GreatWorkOptimizer of Civ6DllMods did this first.
+  Setting: Binaries\Win64\Plugins\GameCore\Civ6Perf_GameCore.ini (SkipHumanGreatWorks=1; 0 turns it off).
+  Log: Logs\Civ6Perf_GameCore.log (one line per turn); the load status is also in Logs\Civ6DllLoader_Loader.log.
+  It does not touch graphics or rendering. If another plugin already hooks the same code, this plugin steps back and
+  the log says so.
+  The Civ6DllMods base plugin (https://github.com/Civ6DllCommunity/Civ6DllMods) is not in this mod for now; its city scan and sync table speed-ups come
+  back with its fixed release.
 
 Contents:
   Civ6Performance_LuaFix.lua, SQL\, UI\FrontEnd\LoadSaveMenu_Shared.lua
                                  byte-identical to the Compatible edition (loading indexes, Load screen, HD Lua fix)
-  Binaries\Win64\Plugins\Global\Civ6BasePlugin_Global.dll       base plugin, loaded at game start
-  Binaries\Win64\Plugins\GameCore\Civ6BasePlugin_GameCore.dll   base plugin, loaded per game (see THIRD_PARTY_Civ6DllMods.txt)
+  Binaries\Win64\Plugins\GameCore\Civ6Perf_GameCore.dll, .ini   this mod's GameCore plugin and its settings, loaded per game
   Binaries\Win64\GameCore_XP2_Shell_FinalRelease.dll, Civ6DllLoader.runtime.dll
                                  shell and loader of Civ6DllLoader 1.5.5, included unchanged (see THIRD_PARTY_Civ6DllLoader.txt)
   Data\Civ6PerformancePlugins_Config.sql   while the loader is not installed, makes the game load that shell, which installs it
@@ -130,13 +141,13 @@ Contents:
 The automatic install is logged in Logs\Civ6DllLoader_Shell.log.
 Current game build only (Steam 1.0.12.74); on a mismatch the plugins stay inactive and the log says why. Multiplayer is untested.
 Uninstall: saves do not depend on it (AffectsSavedGames=0); disable or delete it at any time, then restart the game. The
-base plugin's bug fixes change game results, so the same save may play out differently with and without this mod.
+Full edition currently does not change game results.
 Details, measurement report (REPORT.md) and source: https://github.com/bingyang1132/civ6-performance
-Thanks to the contributors of Civ6DllMods (https://github.com/Civ6DllCommunity/Civ6DllMods) and the author of Civ6DllLoader (https://github.com/sociometry/Civ6DllLoader).
+Thanks to the contributors of Civ6DllMods (https://github.com/Civ6DllCommunity/Civ6DllMods; the base plugin is temporarily removed and comes back with
+the fixed release; the great-work skip was done first there) and the author of Civ6DllLoader (https://github.com/sociometry/Civ6DllLoader).
 Thanks to 利牙菠萝 for sponsoring this work. Made with the help of Claude (Anthropic's AI).
 
-License: MIT (LICENSE.txt) for this mod's own files, except the two Civ6DllLoader files (THIRD_PARTY_Civ6DllLoader.txt) and the two
-Civ6DllMods base plugin files (THIRD_PARTY_Civ6DllMods.txt). UI/FrontEnd/LoadSaveMenu_Shared.lua is a modified copy of a game file
+License: MIT (LICENSE.txt) for this mod's own files, except the two Civ6DllLoader files (THIRD_PARTY_Civ6DllLoader.txt).
+UI/FrontEnd/LoadSaveMenu_Shared.lua is a modified copy of a game file
 (original copyright Firaxis Games), for use as a Civilization VI mod only.
-许可：本模组自己的文件为 MIT（LICENSE.txt）；两个 Civ6DllLoader 文件（见 THIRD_PARTY_Civ6DllLoader.txt）和两个 Civ6DllMods 基础插件文件
-（见 THIRD_PARTY_Civ6DllMods.txt）除外。UI/FrontEnd/LoadSaveMenu_Shared.lua 是游戏文件的修改版（原版权属于 Firaxis Games），只能用于《文明6》模组。
+许可：本模组自己的文件为 MIT（LICENSE.txt）；两个 Civ6DllLoader 文件（见 THIRD_PARTY_Civ6DllLoader.txt）除外。UI/FrontEnd/LoadSaveMenu_Shared.lua 是游戏文件的修改版（原版权属于 Firaxis Games），只能用于《文明6》模组。

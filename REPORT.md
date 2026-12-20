@@ -1,6 +1,12 @@
-# 实测报告 / Measurement report：文明6性能优化（兼容版） 0.2.0 + 文明6性能优化（完整版） 0.2.0
+# 实测报告 / Measurement report：文明6性能优化（兼容版） 0.2.0 + 文明6性能优化（完整版） 0.2.2
 
 [中文](#中文) | [English](#english)
+
+> 这些数字是 0.1.x（本项目自己的两个插件）的实测。完整版 0.2.2 暂时不带 Civ6DllMods 基础插件，只有跳过人类巨作搜索一项
+> （同样的做法）；城市扫图和同步表两项的数字要等基础插件加回后才适用，见 [README.md](README.md)。
+> These numbers were measured with 0.1.x (this project's own two plugins). The full edition 0.2.2 does not bundle the
+> Civ6DllMods base plugin for now and has only the skip of the human great-work search (same method); the city scan and sync
+> table numbers apply again once the base plugin is back, see [README.md](README.md).
 
 ## 中文
 
