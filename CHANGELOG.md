@@ -2,6 +2,20 @@
 
 两个条目共用这个仓库。实测数字和条件见 [REPORT.md](REPORT.md)。 / Both items share this repository. Measurements and conditions: [REPORT.md](REPORT.md).
 
+## 完整版 / Full 0.3.0（2026-12-22）
+
+- 打开读档页和存档页不再卡住。新增全局插件 `Civ6Perf_SaveList.dll` 0.1.0（和 `Civ6Perf_SaveList.ini`）：引擎读存档列表时，每个存档的头部原来每次只读几个字节（一个存档 7,700 多次 `ReadFile`，全在主线程上），现在一次读 64 KB，仍由引擎自己的代码解析，**存档和列表内容不变，不改变游戏结果**。作者 35–37 个存档：打开一次的卡顿约 1.85 s（一次启动里头一次 2.8–3.1 s）→ 0.04–0.12 s，主菜单、游戏内、“自动存档”列表都有效。云存档不受影响。
+- 打开“额外内容”的模组页、启用或停用模组、主菜单点击都更快。新增全局插件 `Civ6Perf_ModQuery.dll` 0.1.0（和 `Civ6Perf_ModQuery.ini`）：界面向模组数据库逐个取值，原来每次查询都单独加锁、解锁，现在一次点击只加一次锁；查找模组属于哪个工坊条目时，跳过路径里两边相同的字符。**查到的内容不变，不改变游戏结果**。作者 220 多个模组：打开模组页约 1.8 s → 0.24 s，启用或停用一个模组 0.45–0.5 s → 约 0.1 s。改过模组后离开模组页仍要 2.5 s 左右（游戏在重新载入所有模组的配置）。
+- 源码、地址核对脚本、离线测试和可复现的构建脚本在 [full/SaveList/](full/SaveList) 和 [full/ModQuery/](full/ModQuery)。启动时核对涉及的函数（9 个和 7 个），不一致就不挂钩；在各自的 ini 里设 `Enable=0` 可以单独关掉。DX12 实机测过，DX11 只做过离线测试。
+- 需要勾上主菜单齿轮面板里的“启用全局插件”（和以前一样）。更新后请完全退出游戏再启动。
+- 其余文件（Civ6Perf_GameCore、Civ6Perf_SyncFix、Lua/SQL、加载器）和 0.2.3 相同；[Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件仍暂时移除（<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>）。兼容版没有变化。
+
+- Opening the Load and Save pages no longer freezes the game. New Global plugin `Civ6Perf_SaveList.dll` 0.1.0 (with `Civ6Perf_SaveList.ini`): when the engine reads the save list, it used to read every save header a few bytes at a time (more than 7,700 `ReadFile` calls per save, all on the main thread); now it is read 64 KB at a time and still parsed by the engine's own code. **Saves, the list and game results are unchanged.** With the author's 35-37 saves the freeze of one opening went from about 1.85 s (2.8-3.1 s for the first one of a session) to 0.04-0.12 s, in the main menu, in game and for the autosave list. Cloud saves are not affected.
+- The Mods page in Additional Content opens faster, and so are enabling or disabling a mod and main menu clicks. New Global plugin `Civ6Perf_ModQuery.dll` 0.1.0 (with `Civ6Perf_ModQuery.ini`): the interface asks the mod database for one value at a time, and every query used to lock and unlock the file by itself; now one click takes one lock. When the Workshop item of a mod is looked up, characters that are identical in both paths are skipped. **The answers and game results are unchanged.** With the author's 220+ mods: opening the Mods page about 1.8 s -> 0.24 s, enabling or disabling a mod 0.45-0.5 s -> about 0.1 s. Leaving the Mods page after changing mods still takes about 2.5 s (the game reloads the configuration of all mods).
+- Source, address check, offline test and reproducible build scripts are in [full/SaveList/](full/SaveList) and [full/ModQuery/](full/ModQuery). The functions involved (9 and 7) are checked at start and nothing is hooked on any difference; `Enable=0` in its ini switches just that plugin off. Tested in game on DX12; DX11 was tested offline only.
+- "Enable global plugins" must be ticked in the main-menu gear panel (as before). After updating, quit the game completely and restart.
+- All other files (Civ6Perf_GameCore, Civ6Perf_SyncFix, Lua/SQL, the loader) are the same as in 0.2.3; the [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base plugin is still temporarily removed (<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>). The Compatible edition is unchanged.
+
 ## 完整版 / Full 0.2.3（2026-12-20）
 
 - 完整版恢复 0.1.x 本项目自己的三项插件优化：随附 0.1.1 的 `Civ6Perf_GameCore.dll`（SkipHumanGreatWorks 跳过替人类白算的巨作搜索 + FastPlotChangedRequirement 城市扫图）和 `Civ6Perf_SyncFix.dll`（同步表修复，全局插件），连同两个 ini，**四个文件和 0.1.1 逐字节相同**（没有重新编译）。后期回合和读档提速全部回来（实测见 README 和 [REPORT.md](REPORT.md)，都是这两个插件 0.1.x 时的数字），**不改变游戏结果**。源码在 [archive/plugins/](archive/plugins/README.md)，可逐字节复现这两个 DLL；0.2.2 的 `full/GameCore/` 不再需要，已删除。

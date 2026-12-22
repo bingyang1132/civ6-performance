@@ -1,11 +1,12 @@
-# 实测报告 / Measurement report：文明6性能优化（兼容版） 0.2.0 + 文明6性能优化（完整版） 0.2.3
+# 实测报告 / Measurement report：文明6性能优化（兼容版） 0.2.0 + 文明6性能优化（完整版） 0.3.0
 
 [中文](#中文) | [English](#english)
 
-> 这些数字是 0.1.x（本项目自己的两个插件）的实测。完整版 0.2.3 随附的就是 0.1.1 的这两个插件（逐字节相同），
-> 不带 Civ6DllMods 基础插件，见 [README.md](README.md)。
-> These numbers were measured with 0.1.x (this project's own two plugins). The full edition 0.2.3 ships exactly these
-> two plugins of 0.1.1 (byte-identical) and does not bundle the Civ6DllMods base plugin, see [README.md](README.md).
+> 除第 5 节“打开读档页和存档页”（2026-12-21，Civ6Perf_SaveList）和“主菜单和模组页”（2026-12-22，Civ6Perf_ModQuery）外，这些数字是 0.1.x（本项目自己的两个插件）的实测。
+> 完整版 0.3.0 随附的这两个插件和 0.1.1 逐字节相同，不带 Civ6DllMods 基础插件，见 [README.md](README.md)。
+> Except for "Opening the Load and Save pages" (2026-12-21, Civ6Perf_SaveList) and "Main menu and Mods page" (2026-12-22,
+> Civ6Perf_ModQuery) in section 5, these numbers were measured with
+> 0.1.x (this project's own two plugins). The full edition 0.3.0 ships these two byte-identical to 0.1.1 and does not bundle the Civ6DllMods base plugin, see [README.md](README.md).
 
 ## 中文
 
@@ -72,8 +73,10 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 | 读档/存档页（含“加载”按钮没反应的修复） | 文明6性能优化（兼容版） | **新** | 点选一个存档 1.3–1.5 s → 0.12–0.39 s |
 | 城市扫图修复（FastPlotChangedRequirement） | 文明6性能优化（完整版） | **新** | 与同步表修复一起：第 81 回合 57.8 → 33.5 s |
 | 同步表修复 | 文明6性能优化（完整版） | **新** | 读档的 UNSERIALIZE 阶段 69.3 → 12.0 s |
+| 存档列表成块读取（Civ6Perf_SaveList，0.3.0） | 文明6性能优化（完整版） | **新**（据作者所知以前没有人做过） | 打开读档页的卡顿约 1.85 s → 0.04–0.12 s（35–37 个存档） |
+| 模组数据库查询和工坊条目查找（Civ6Perf_ModQuery，0.3.0） | 文明6性能优化（完整版） | **新**（据作者所知以前没有人做过） | 打开模组页约 1.8 s → 0.24 s（220 多个模组） |
 
-两个插件都需要 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5；第一个条目不需要加载器。
+这些插件都需要 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5；第一个条目不需要加载器。
 
 ### 4. 按下“结束回合”到真正轮到你
 
@@ -108,7 +111,33 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 | 读档页点选一个存档 | 1.3–1.5 s | 0.12–0.39 s，多数低于 0.1 s | 存档里约 160 个模组；主菜单和游戏内都生效 |
 | 游戏内打开“保存游戏”页 | 1.26 s | 0.20 s | 打开页面的那一帧 |
 
-打开读档页时引擎读存档列表的约 1 s 没有变化（在引擎里）。
+**打开读档页和存档页（完整版 0.3.0 起，插件 Civ6Perf_SaveList，2026-12-21）**：DX12，列表里 35–37 个存档，每次打开时引擎读存档列表的那一段
+（Profile.csv 的 `SerialEvent::QuerySaveGames`，这段时间画面停住）：
+
+| | 没有插件 | 有插件 |
+|---|---|---|
+| 打开一次（含“自动存档”列表） | 约 1.85 s，一次启动里头一次 2.8–3.1 s | **0.04–0.12 s**（主菜单 7 次、游戏内 4 次） |
+| 其中读存档头部 | 每个存档约 43 ms（离线单独测） | 每个存档 0.5–1.4 ms |
+| 主菜单“继续游戏”找最近的存档 | 60–80 ms | 9–18 ms |
+
+原因：引擎的文件流没有缓冲，存档头部的每个 2 或 4 字节字段都是一次 `ReadFile`，一个存档 7,700 多次，全在主线程上。插件改成一次读 64 KB。
+兼容版不带插件，这一段不变。
+
+**主菜单和模组页（完整版 0.3.0 起，插件 Civ6Perf_ModQuery，2026-12-22）**：DX12，220 多个模组，和而不同的模组页（基于 Enhanced Mod Manager）。
+数字是主线程处理这次点击或这次界面更新的时间，这段时间画面停住；有插件一列来自代码相同、另带采样记录的测试版。各项只测了一两次到几次：
+
+| | 没有插件 | 有插件 |
+|---|---|---|
+| 打开模组页（点击 + 首次显示） | 1.20 + 0.62 s | **0.16 + 0.08 s** |
+| 同一次启动里再次打开模组页（点击） | 没有测 | **0.10 s** |
+| 启用或停用一个模组 | 0.45–0.5 s | **0.09–0.10 s** |
+| 主菜单里打开下一级菜单 | 约 0.12 s | **多数约 0.01 s**，最慢 0.04 s |
+| 读档页首次显示（存档列表以外的部分） | 0.24–0.46 s | 低于 0.02 s（不到日志的记录线） |
+| 改过模组后离开模组页 | 2.8–4.6 s | 2.5–2.6 s |
+
+首次显示的时间每次启动差别较大（没有插件时 0.36–1.2 s）。原因有两个：界面每次只查一个值，每次查询都单独给 Mods.sqlite 加锁、解锁
+（离线：1,340 次查询 68–113 ms，插件 0.8–2.4 ms）；为每个模组找工坊条目时逐字符比较路径，每次点击约 80 ms（离线：210 个模组 138–295 ms，
+插件 0.9–3.4 ms）。最后一行是游戏在重新载入所有模组的配置，插件没有改这一步。兼容版不带插件，这些都不变。
 
 **退出到主菜单**：修复前整段退出（Profile.csv 的 HandleGameStateSwap）第一次 44.5 s，同一次启动里后几次 26.3–29.5 s。
 修复后，退出时同步表整表注销 66,898 次只用 1.0 s（第五次测试插件日志；第四次测试 1.2–1.4 s）。插件按每步耗时估算原版这一步要
@@ -229,8 +258,10 @@ down by another 24.3 s (**-42%**). Neither touches great works, so they should w
 | Load/Save screens (including the Load button fix) | Civ6 Performance (Compatible) | **New** | clicking a save 1.3–1.5 s -> 0.12–0.39 s |
 | City scan fix (FastPlotChangedRequirement) | Civ6 Performance (Full) | **New** | together with the sync table fix: turn 81 57.8 -> 33.5 s |
 | Sync table fix | Civ6 Performance (Full) | **New** | UNSERIALIZE phase of a save load 69.3 -> 12.0 s |
+| Save list read in blocks (Civ6Perf_SaveList, 0.3.0) | Civ6 Performance (Full) | **New** (not done before as far as the author knows) | freeze when the Load page opens: about 1.85 s -> 0.04-0.12 s (35-37 saves) |
+| Mod database queries and Workshop item lookup (Civ6Perf_ModQuery, 0.3.0) | Civ6 Performance (Full) | **New** (not done before as far as the author knows) | opening the Mods page: about 1.8 s -> 0.24 s (220+ mods) |
 
-Both plugins need [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5; item 1 needs no loader.
+The plugins need [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5; item 1 needs no loader.
 
 ### 4. Pressing End Turn to your turn really starting
 
@@ -267,7 +298,38 @@ What the three timings mean:
 | Clicking a save in the Load screen | 1.3–1.5 s | 0.12–0.39 s, mostly under 0.1 s | about 160 mods in the save; front end and in game |
 | Opening the in-game Save screen | 1.26 s | 0.20 s | the frame that opens the screen |
 
-The engine's ~1 s read of the save list when the Load screen opens is unchanged (engine side).
+**Opening the Load and Save pages (full edition since 0.3.0, plugin Civ6Perf_SaveList, 2026-12-21)**: DX12, 35-37 saves in the
+list; the engine's read of the save list per opening (`SerialEvent::QuerySaveGames` in Profile.csv; the picture stands still
+during it):
+
+| | without the plugin | with the plugin |
+|---|---|---|
+| one opening (autosave list included) | about 1.85 s; 2.8-3.1 s for the first one of a session | **0.04-0.12 s** (7 in the main menu, 4 in game) |
+| of which reading the save headers | about 43 ms per save (measured alone, offline) | 0.5-1.4 ms per save |
+| main menu "Continue" looking up the latest save | 60-80 ms | 9-18 ms |
+
+Cause: the engine's file stream has no buffer, so every 2- or 4-byte field of a save header is one `ReadFile`, more than 7,700
+per save, all on the main thread. The plugin reads 64 KB at a time. The Compatible edition has no plugin and is unchanged here.
+
+**Main menu and Mods page (full edition since 0.3.0, plugin Civ6Perf_ModQuery, 2026-12-22)**: DX12, 220+ mods, the Mods page of
+Harmony in Diversity (based on Enhanced Mod Manager). The numbers are the time the main thread spends on the click or on the
+interface update; the picture stands still during it. The "with" column comes from a test build with the same code plus a
+sampler. Each item was measured only once to a few times:
+
+| | without the plugin | with the plugin |
+|---|---|---|
+| opening the Mods page (click + first display) | 1.20 + 0.62 s | **0.16 + 0.08 s** |
+| opening it again in the same session (click) | not measured | **0.10 s** |
+| enabling or disabling a mod | 0.45-0.5 s | **0.09-0.10 s** |
+| opening the next menu level in the main menu | about 0.12 s | **mostly about 0.01 s**, slowest 0.04 s |
+| first display of the Load page (apart from the save list) | 0.24-0.46 s | under 0.02 s (below the log threshold) |
+| leaving the Mods page after changing mods | 2.8-4.6 s | 2.5-2.6 s |
+
+The first display varies a lot between sessions (0.36-1.2 s without the plugin). There are two causes: the interface asks for one
+value at a time and every query locks and unlocks Mods.sqlite by itself (offline: 1,340 queries 68-113 ms, with the plugin
+0.8-2.4 ms); and the Workshop item of every mod is found by comparing paths character by character, about 80 ms per click
+(offline: 210 mods 138-295 ms, with the plugin 0.9-3.4 ms). The last row is the game reloading the configuration of all mods,
+which the plugin does not change. The Compatible edition has no plugin and is unchanged here.
 
 **Quitting to the main menu**: before the fix the whole quit (HandleGameStateSwap in Profile.csv) took 44.5 s the first time and
 26.3–29.5 s on later quits in the same session. After the fix, unregistering the whole sync table at quit (66,898 entries) took 1.0 s
