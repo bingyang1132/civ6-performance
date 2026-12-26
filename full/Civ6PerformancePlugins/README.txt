@@ -1,16 +1,20 @@
-文明6性能优化（完整版） / Civ6 Performance (Full)   0.3.0
+文明6性能优化（完整版） / Civ6 Performance (Full)   0.4.0
 =====================================================================
 
 中文
 ----
-0.3.0：新增两个插件，不改变游戏结果，其余和 0.2.3 相同。更新后请完全退出游戏再启动。
+0.4.0：后期换政策卡、切换政体不再卡住，计算结果和原版相同。更新后请完全退出游戏再启动。
+  第 81 回合、21 座城的和而不同存档实测（从点确认到产出更新）：换 1 张政策卡约 47 秒 → 约 0.3 秒；
+  切换政体约 41 秒 → 约 3.6 秒，画面不卡；切换政体后插满空槽约 16 秒 → 约 1.4 秒。
+  由新插件 Civ6Perf_Yields（产出计算更快）和两个界面脚本（只重新计算有变化的卡；城市横幅只刷新一次）一起做到。
+0.3.0：新增两个插件。
   Civ6Perf_SaveList：打开读档页和存档页不再卡住（作者 36 个存档：约 1.9 秒 → 约 0.1 秒，主菜单和游戏内都测过）。
   Civ6Perf_ModQuery：打开“额外内容”的模组页（作者 220 多个模组：约 1.8 秒 → 约 0.25 秒）、启用或停用模组
   （约 0.5 秒 → 约 0.1 秒）和主菜单点击都更快。改过模组后离开模组页仍会卡几秒，那是游戏在重新载入所有模组的配置。
 Civ6DllMods 基础插件仍暂时移除：0.2.0 中人物颜色异常、边境线异常和联机进封建时代崩溃来自基础插件的两个模块，
 已提交修复给作者（https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7），作者发布修复版后再考虑加回。
 
-完整版 = 兼容版“文明6性能优化（兼容版）”的全部内容 + 本模组自己的四个插件 Civ6Perf_GameCore、Civ6Perf_SyncFix（0.1.1 的文件，原样）、Civ6Perf_SaveList、Civ6Perf_ModQuery
+完整版 = 兼容版“文明6性能优化（兼容版）”的全部内容 + 本模组自己的五个插件 Civ6Perf_GameCore、Civ6Perf_SyncFix（0.1.1 的文件，原样）、Civ6Perf_SaveList、Civ6Perf_ModQuery、Civ6Perf_Yields
 + 加载器 Civ6DllLoader 1.5.5（https://github.com/sociometry/Civ6DllLoader，DX11 和 DX12 都支持，经加载器作者同意随附，不用另外安装）。
 
 和兼容版二选一：
@@ -42,7 +46,7 @@ Base\Binaries\Win64Steam\ 文件夹（Steam 库里右键文明6 →“管理”�
 那里如果有旧版加载器的 version.dll，删掉。启动游戏，主菜单右上角出现齿轮按钮就装好了。
 卸载加载器：先停用本模组（启用着的话，下一局会把加载器装回来），再点主菜单齿轮面板里的“卸载加载器”，或删掉那个 winmm.dll。
 
-本模组自己的四个插件（都不改变游戏结果，不改画面和渲染；前两个和 0.1.1 随附的文件逐字节相同，文件版本 0.1.0）：
+本模组自己的五个插件（都不改变游戏结果，不改画面和渲染；前两个和 0.1.1 随附的文件逐字节相同，文件版本 0.1.0）：
   Civ6Perf_GameCore（游戏核心插件，每局加载）
     SkipHumanGreatWorks：游戏每回合会替人类玩家也跑一遍“巨作收藏分析”（AI 自动摆放巨作的搜索；作者的和而不同后期存档上
       每回合 94–160 秒），算出的方案对人类从不执行。插件对人类只计算巨作价值（原版在这项分析结尾做的同一步），跳过搜索本身；
@@ -57,16 +61,23 @@ Base\Binaries\Win64Steam\ 文件夹（Steam 库里右键文明6 →“管理”�
   Civ6Perf_ModQuery（全局插件，版本 0.1.0）
     主菜单点击和模组页要向模组数据库查询上千次，原版每查一次就给文件加锁、解锁一次；插件让一次点击只加一次锁，查到的内容相同。
       游戏还要为每个模组找出它属于哪个工坊条目，做法是逐字符比较文件夹路径；插件跳过两边相同的字符，结果相同。
-  每一项都可以在对应的 ini 里关闭（Binaries\Win64\Plugins\GameCore\Civ6Perf_GameCore.ini、Plugins\Global\ 里的 Civ6Perf_SyncFix.ini、
+  Civ6Perf_Yields（游戏核心插件，每局加载，版本 0.1.0）
+    换政策卡或切换政体时，游戏要重新计算每座城的产出，同时生成产出提示里的每一行说明，并按顺序插入列表。
+    MergeYieldEvents：每个加成作用到一座城，原版都把这座城和玩家的界面数据整份重算一遍，换一次政体要算约 1500 遍；
+      插件把同一座城的合并，每张卡只算一次（约 67 遍），界面最后看到的数据相同。
+    FastStepInsert：原版每插入一行，都要把排在它后面的每一行反复复制；插件只移动它们的位置，列表内容和顺序相同。
+    FastFindUpdateChange：查找某建筑的产出加成时，原版几乎每看一项都重新取一次玩家和建筑表；插件整个列表只取一次，查到的内容相同。
+  每一项都可以在对应的 ini 里关闭（Binaries\Win64\Plugins\GameCore\ 里的 Civ6Perf_GameCore.ini、Civ6Perf_Yields.ini，Plugins\Global\ 里的 Civ6Perf_SyncFix.ini、
   Civ6Perf_SaveList.ini、Civ6Perf_ModQuery.ini）。
   日志：Logs 文件夹里和插件同名的 .log 文件，加载状态也在 Logs\Civ6DllLoader_Loader.log 里。
   另一个插件已经接管同一处时，本插件的那一项让出，日志里写明。前两个插件的 ini 文字也是 0.1.1 时的原样（文件头写着当时的模组名）。
   Civ6DllMods 基础插件（https://github.com/Civ6DllCommunity/Civ6DllMods）暂时不在本模组里。
 
 内容：
-  Civ6Performance_LuaFix.lua、SQL\、UI\FrontEnd\LoadSaveMenu_Shared.lua
-                                 与兼容版逐字节相同（加载索引、读档页、和而不同 Lua 修复）
+  Civ6Performance_LuaFix.lua、CityBannerManager_Civ6PerfPolicy.lua、ToolTipLoader_Civ6PerfPolicy.lua、SQL\、UI\FrontEnd\LoadSaveMenu_Shared.lua
+                                 与兼容版逐字节相同（和而不同 Lua 修复、城市横幅、换政策卡、加载索引、读档页）
   Binaries\Win64\Plugins\GameCore\Civ6Perf_GameCore.dll、.ini   本模组的游戏核心插件和它的设置，每局加载
+  Binaries\Win64\Plugins\GameCore\Civ6Perf_Yields.dll、.ini     本模组的游戏核心插件（产出计算）和它的设置，每局加载
   Binaries\Win64\Plugins\Global\Civ6Perf_SyncFix.dll、.ini      本模组的全局插件（同步表修复）和它的设置，游戏启动时加载
   Binaries\Win64\Plugins\Global\Civ6Perf_SaveList.dll、.ini     本模组的全局插件（存档列表）和它的设置，游戏启动时加载
   Binaries\Win64\Plugins\Global\Civ6Perf_ModQuery.dll、.ini     本模组的全局插件（主菜单和模组页）和它的设置，游戏启动时加载
@@ -75,8 +86,8 @@ Base\Binaries\Win64Steam\ 文件夹（Steam 库里右键文明6 →“管理”�
   Data\Civ6PerformancePlugins_Config.sql   还没装加载器时让游戏加载上面的薄壳，由它装好加载器
   Data\Civ6PerformancePlugins_InGame.txt    空标记文件（让游戏开局时带上本模组，上面的 sql 才会执行；不改任何游戏内容）
 自动安装的过程记在 Logs\Civ6DllLoader_Shell.log。
-只支持当前游戏版本（Steam 1.0.12.74）；版本不符时插件不生效并在日志里写明原因。联机没有测试过。
-卸载：存档不依赖本模组（AffectsSavedGames=0），随时可以停用或删除，之后重启游戏。0.3.0 不改变游戏结果。
+只支持当前游戏版本（Steam 1.0.12.74）；版本不符时插件不生效并在日志里写明原因。联机没有测试过，联机时所有人最好用同样的模组。
+卸载：存档不依赖本模组（AffectsSavedGames=0），随时可以停用或删除，之后重启游戏。0.4.0 不改变游戏结果。
 说明、实测报告和源码：https://github.com/bingyang1132/civ6-performance（实测报告：REPORT.md）
 感谢 Civ6DllMods 的贡献者（https://github.com/Civ6DllCommunity/Civ6DllMods；基础插件暂时移除；跳过巨作这一项是它先做的）
 和 Civ6DllLoader 的作者（https://github.com/sociometry/Civ6DllLoader）。
@@ -85,8 +96,13 @@ Base\Binaries\Win64Steam\ 文件夹（Steam 库里右键文明6 →“管理”�
 
 English
 -------
-0.3.0: two new plugins; game results are unchanged and everything else is the same as in 0.2.3. After updating, quit
-the game completely and restart.
+0.4.0: changing policy cards or the government no longer freezes the late game; computed results are the same as in the
+original game. After updating, quit the game completely and restart.
+  Measured in a turn-81 HD save with 21 cities, from confirming until the yields are updated: one card about 47 s -> about 0.3 s;
+  switching government about 41 s -> about 3.6 s without a freeze; filling the empty slots after that about 16 s -> about 1.4 s.
+  The new plugin Civ6Perf_Yields (faster yield calculation) and two interface scripts
+  (only changed cards are recomputed; city banners are redrawn once) do this together.
+0.3.0: two new plugins.
   Civ6Perf_SaveList: opening the Load and Save pages no longer freezes the game (the author's 36 saves: about 1.9 s ->
   about 0.1 s, tested in the main menu and in game).
   Civ6Perf_ModQuery: opening the Mods page in Additional Content (the author's 220+ mods: about 1.8 s -> about 0.25 s),
@@ -96,8 +112,8 @@ The Civ6DllMods base plugin is still temporarily removed: the wrong character co
 crash on entering the Medieval Era in 0.2.0 came from two of its modules; a fix was sent to its authors
 (https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7), and adding it back will be considered once they publish the fixed release.
 
-Full edition = everything in the Compatible edition "Civ6 Performance (Compatible)" + this mod's own four plugins Civ6Perf_GameCore and
-Civ6Perf_SyncFix (the 0.1.1 files, unchanged), Civ6Perf_SaveList and Civ6Perf_ModQuery + the loader Civ6DllLoader 1.5.5 (https://github.com/sociometry/Civ6DllLoader; DX11 and DX12; included with its author's permission,
+Full edition = everything in the Compatible edition "Civ6 Performance (Compatible)" + this mod's own five plugins Civ6Perf_GameCore and
+Civ6Perf_SyncFix (the 0.1.1 files, unchanged), Civ6Perf_SaveList, Civ6Perf_ModQuery and Civ6Perf_Yields + the loader Civ6DllLoader 1.5.5 (https://github.com/sociometry/Civ6DllLoader; DX11 and DX12; included with its author's permission,
 nothing else to install).
 
 Use either the full or the Compatible edition:
@@ -140,7 +156,7 @@ delete it. Start the game; a gear button at the top right of the main menu means
 To remove the loader: first disable this mod (while it is enabled, the next game installs the loader again), then click
 "uninstall loader" in the main-menu gear panel, or delete that winmm.dll.
 
-This mod's own four plugins (none changes game results, graphics or rendering; the first two are byte-identical to the
+This mod's own five plugins (none changes game results, graphics or rendering; the first two are byte-identical to the
 files shipped with 0.1.1, file version 0.1.0):
   Civ6Perf_GameCore (GameCore plugin, loaded per game)
     SkipHumanGreatWorks: every turn the game also runs the "great work collection analysis" for human players (the AI's
@@ -164,16 +180,27 @@ files shipped with 0.1.1, file version 0.1.0):
       file for every query; with the plugin one click takes one lock, and the answers are the same. The game also finds the
       Workshop item of every mod by comparing folder paths character by character; the plugin skips the characters that are
       identical on both sides, with the same result.
-  Each part can be switched off in its ini (Binaries\Win64\Plugins\GameCore\Civ6Perf_GameCore.ini; in Plugins\Global\:
+  Civ6Perf_Yields (GameCore plugin, loaded per game, version 0.1.0)
+    when policy cards or the government change, the game computes the yields of every city again, and with them every line
+      of the yield tooltips, each inserted in order.
+    MergeYieldEvents: for every single bonus applied to a city, the original recomputes all interface data of that city and
+      of the player, about 1,500 times for one government change; the plugin merges them to once per city and card (about
+      67 times), and the interface ends up with the same data.
+    FastStepInsert: for every line inserted, the original copies all the lines behind it several times; the plugin only
+      moves them. The list has the same content in the same order.
+    FastFindUpdateChange: looking up a building's yield bonus, the original fetches the player and the building table again
+      for almost every entry; the plugin fetches them once for the whole list and finds the same entry.
+  Each part can be switched off in its ini (in Binaries\Win64\Plugins\GameCore\: Civ6Perf_GameCore.ini, Civ6Perf_Yields.ini; in Plugins\Global\:
   Civ6Perf_SyncFix.ini, Civ6Perf_SaveList.ini, Civ6Perf_ModQuery.ini). Logs: the .log file named like the plugin in the Logs
   folder; the load status is also in Logs\Civ6DllLoader_Loader.log. If another plugin already hooks the same code, that part
   steps back and the log says so. The inis of the first two are also unchanged from 0.1.1 (their header names the mod as it was called then).
   The Civ6DllMods base plugin (https://github.com/Civ6DllCommunity/Civ6DllMods) is not in this mod for now.
 
 Contents:
-  Civ6Performance_LuaFix.lua, SQL\, UI\FrontEnd\LoadSaveMenu_Shared.lua
-                                 byte-identical to the Compatible edition (loading indexes, Load screen, HD Lua fix)
+  Civ6Performance_LuaFix.lua, CityBannerManager_Civ6PerfPolicy.lua, ToolTipLoader_Civ6PerfPolicy.lua, SQL\, UI\FrontEnd\LoadSaveMenu_Shared.lua
+                                 byte-identical to the Compatible edition (HD Lua fix, city banners, policy cards, loading indexes, Load screen)
   Binaries\Win64\Plugins\GameCore\Civ6Perf_GameCore.dll, .ini   this mod's GameCore plugin and its settings, loaded per game
+  Binaries\Win64\Plugins\GameCore\Civ6Perf_Yields.dll, .ini     this mod's GameCore plugin (yield calculation) and its settings, loaded per game
   Binaries\Win64\Plugins\Global\Civ6Perf_SyncFix.dll, .ini      this mod's Global plugin (sync table fix) and its settings, loaded at game start
   Binaries\Win64\Plugins\Global\Civ6Perf_SaveList.dll, .ini     this mod's Global plugin (save list) and its settings, loaded at game start
   Binaries\Win64\Plugins\Global\Civ6Perf_ModQuery.dll, .ini     this mod's Global plugin (main menu and Mods page) and its settings, loaded at game start
@@ -182,9 +209,10 @@ Contents:
   Data\Civ6PerformancePlugins_Config.sql   while the loader is not installed, makes the game load that shell, which installs it
   Data\Civ6PerformancePlugins_InGame.txt    marker file (keeps this mod active when a game starts, so the sql above runs; changes nothing in the game)
 The automatic install is logged in Logs\Civ6DllLoader_Shell.log.
-Current game build only (Steam 1.0.12.74); on a mismatch the plugins stay inactive and the log says why. Multiplayer is untested.
+Current game build only (Steam 1.0.12.74); on a mismatch the plugins stay inactive and the log says why. Multiplayer is untested;
+everyone in a game should use the same mods.
 Uninstall: saves do not depend on it (AffectsSavedGames=0); disable or delete it at any time, then restart the game.
-0.3.0 does not change game results.
+0.4.0 does not change game results.
 Details, measurement report (REPORT.md) and source: https://github.com/bingyang1132/civ6-performance
 Thanks to the contributors of Civ6DllMods (https://github.com/Civ6DllCommunity/Civ6DllMods; the base plugin is temporarily removed; the great-work skip
 was done first there) and the author of Civ6DllLoader (https://github.com/sociometry/Civ6DllLoader).

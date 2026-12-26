@@ -2,6 +2,20 @@
 
 两个条目共用这个仓库。实测数字和条件见 [REPORT.md](REPORT.md)。 / Both items share this repository. Measurements and conditions: [REPORT.md](REPORT.md).
 
+## 完整版 / Full 0.4.0、兼容版 / Compatible 0.4.0（2026-12-26）
+
+- **完整版**：后期换政策卡、切换政体不再卡住，**计算结果和原版相同**。第 81 回合、21 座城的和而不同存档，从点确认到产出更新：换 1 张政策卡约 47 s → 约 0.3 s；切换政体约 41 s → 约 3.6 s，画面不卡；切换政体后插满空槽约 16 s → 约 1.4 s。条件见 [REPORT.md](REPORT.md) 第 5 节。
+- 完整版新增游戏核心插件 `Civ6Perf_Yields.dll` 0.1.0（和 `Civ6Perf_Yields.ini`）：每个加成作用到一座城，引擎都把这座城和玩家的界面数据整份重算一遍，一次切换政体约 1,500 遍，现在同一座城每张卡只算一次（约 67 遍）；引擎计算产出时，把产出提示的每一行按顺序插入列表，原来每插入一行都把后面的每一行反复深复制，现在只移动位置；查找建筑产出加成时，玩家的建筑表整个列表只取一次。源码、地址核对脚本、离线测试和可复现的构建脚本在 [full/Yields/](full/Yields)。每次加载对局时核对涉及的函数，不一致就不挂钩；三项可以在 ini 里分别关掉。DX12 实机测过。
+- **两个版本都有**：换政策卡时只提交有变化的槽（`ToolTipLoader_Civ6PerfPolicy.lua`），城市横幅整批只刷新一次（`CityBannerManager_Civ6PerfPolicy.lua`；21 座城：约 1.6 s → 约 0.05 s）。切换政体时的卡顿要用完整版才能解决。
+- 兼容版的模组说明更正：完整版不带 Civ6DllMods 基础插件，也不改变游戏结果。
+- 其余文件和完整版 0.3.0、兼容版 0.2.0 相同；[Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) 基础插件仍暂时移除（<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>）。联机没有测试过，联机时所有人最好用同样的模组。更新后请完全退出游戏再启动。
+
+- **Full edition**: changing policy cards or the government no longer freezes the late game; **computed results are the same as in the original game**. In a turn-81 Harmony in Diversity save with 21 cities, from confirming until the yields are updated: changing one card about 47 s -> about 0.3 s; switching government about 41 s -> about 3.6 s without a freeze; filling the empty slots after that about 16 s -> about 1.4 s. Conditions: [REPORT.md](REPORT.md), section 5.
+- New GameCore plugin of the full edition `Civ6Perf_Yields.dll` 0.1.0 (with `Civ6Perf_Yields.ini`): for every bonus applied to a city the engine recomputed all interface data of that city and of the player, about 1,500 times for one government change; now once per city and card (about 67 times). While computing yields the engine inserts every line of the yield tooltips in order, and for every line it used to deep-copy all the lines behind it several times; now they are only moved. For a building's yield bonus the player's building table is fetched once for the whole list. Source, address check, offline test and a reproducible build script are in [full/Yields/](full/Yields). The functions involved are checked whenever a game loads and nothing is hooked on any difference; the three parts can be switched off in the ini. Tested in game on DX12.
+- **Both editions**: a policy change sends only the slots that changed (`ToolTipLoader_Civ6PerfPolicy.lua`), and the city banners are redrawn once per batch (`CityBannerManager_Civ6PerfPolicy.lua`; 21 cities: about 1.6 s -> about 0.05 s). The freeze when you switch government needs the full edition.
+- The Compatible edition's mod description was corrected: the full edition does not bundle the Civ6DllMods base plugin and does not change game results.
+- All other files are the same as in Full 0.3.0 and Compatible 0.2.0; the [Civ6DllMods](https://github.com/Civ6DllCommunity/Civ6DllMods) base plugin is still temporarily removed (<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>). Multiplayer is untested; everyone in a game should use the same mods. After updating, quit the game completely and restart.
+
 ## 完整版 / Full 0.3.0（2026-12-22）
 
 - 打开读档页和存档页不再卡住。新增全局插件 `Civ6Perf_SaveList.dll` 0.1.0（和 `Civ6Perf_SaveList.ini`）：引擎读存档列表时，每个存档的头部原来每次只读几个字节（一个存档 7,700 多次 `ReadFile`，全在主线程上），现在一次读 64 KB，仍由引擎自己的代码解析，**存档和列表内容不变，不改变游戏结果**。作者 35–37 个存档：打开一次的卡顿约 1.85 s（一次启动里头一次 2.8–3.1 s）→ 0.04–0.12 s，主菜单、游戏内、“自动存档”列表都有效。云存档不受影响。

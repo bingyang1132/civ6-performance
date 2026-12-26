@@ -1,4 +1,4 @@
-﻿# Builds Civ6Perf_ModQuery.dll (Global plugin of "Civ6 Performance (Full)" 0.3.0) from the sources in this folder into bin\.
+﻿# Builds Civ6Perf_ModQuery.dll (Global plugin of "Civ6 Performance (Full)" 0.4.0) from the sources in this folder into bin\.
 # Needs Visual Studio 2022 Build Tools (x64 C++) and HookAPI.h from the SDK folder of the Civ6DllLoader
 # 1.5.5 release (https://github.com/sociometry/Civ6DllLoader). HookAPI.h is not part of this repository.
 #

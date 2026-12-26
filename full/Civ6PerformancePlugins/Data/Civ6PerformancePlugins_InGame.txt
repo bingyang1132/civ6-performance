@@ -1,4 +1,4 @@
-Civ6 Performance (Full) 0.3.0: marker file of an inert in-game component (ImportFiles), nothing reads it.
+Civ6 Performance (Full) 0.4.0: marker file of an inert in-game component (ImportFiles), nothing reads it.
 It keeps this AffectsSavedGames=0 mod in the game's target mods when a game is started or loaded, also while
 the Lua/SQL components are skipped because the Compatible edition is in use, so the front-end Config.sql
 (Data/Civ6PerformancePlugins_Config.sql) runs and the bundled Civ6DllLoader shell can install the loader.

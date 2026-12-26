@@ -1,12 +1,12 @@
-# 实测报告 / Measurement report：文明6性能优化（兼容版） 0.2.0 + 文明6性能优化（完整版） 0.3.0
+# 实测报告 / Measurement report：文明6性能优化（兼容版） 0.4.0 + 文明6性能优化（完整版） 0.4.0
 
 [中文](#中文) | [English](#english)
 
-> 除第 5 节“打开读档页和存档页”（2026-12-21，Civ6Perf_SaveList）和“主菜单和模组页”（2026-12-22，Civ6Perf_ModQuery）外，这些数字是 0.1.x（本项目自己的两个插件）的实测。
-> 完整版 0.3.0 随附的这两个插件和 0.1.1 逐字节相同，不带 Civ6DllMods 基础插件，见 [README.md](README.md)。
-> Except for "Opening the Load and Save pages" (2026-12-21, Civ6Perf_SaveList) and "Main menu and Mods page" (2026-12-22,
-> Civ6Perf_ModQuery) in section 5, these numbers were measured with
-> 0.1.x (this project's own two plugins). The full edition 0.3.0 ships these two byte-identical to 0.1.1 and does not bundle the Civ6DllMods base plugin, see [README.md](README.md).
+> 除第 5 节“打开读档页和存档页”（2026-12-21，Civ6Perf_SaveList）、“主菜单和模组页”（2026-12-22，Civ6Perf_ModQuery）和“换政策卡和切换政体”（2026-12-26，Civ6Perf_Yields 和政策卡界面脚本）外，这些数字是 0.1.x（本项目自己的两个插件）的实测。
+> 完整版 0.4.0 随附的这两个插件和 0.1.1 逐字节相同，不带 Civ6DllMods 基础插件，见 [README.md](README.md)。
+> Except for "Opening the Load and Save pages" (2026-12-21, Civ6Perf_SaveList), "Main menu and Mods page" (2026-12-22,
+> Civ6Perf_ModQuery) and "Changing policy cards and switching government" (2026-12-26, Civ6Perf_Yields and the policy card scripts) in section 5, these numbers were measured with
+> 0.1.x (this project's own two plugins). The full edition 0.4.0 ships these two byte-identical to 0.1.1 and does not bundle the Civ6DllMods base plugin, see [README.md](README.md).
 
 ## 中文
 
@@ -75,6 +75,8 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 | 同步表修复 | 文明6性能优化（完整版） | **新** | 读档的 UNSERIALIZE 阶段 69.3 → 12.0 s |
 | 存档列表成块读取（Civ6Perf_SaveList，0.3.0） | 文明6性能优化（完整版） | **新**（据作者所知以前没有人做过） | 打开读档页的卡顿约 1.85 s → 0.04–0.12 s（35–37 个存档） |
 | 模组数据库查询和工坊条目查找（Civ6Perf_ModQuery，0.3.0） | 文明6性能优化（完整版） | **新**（据作者所知以前没有人做过） | 打开模组页约 1.8 s → 0.24 s（220 多个模组） |
+| 换政策卡只提交有变化的槽，城市横幅只刷新一次（0.4.0） | 两个条目都有（文明6性能优化（兼容版） 从 0.4.0 起） | **新** | 刷新城市横幅 1.5–1.7 s → 约 0.05 s（21 座城） |
+| 产出计算（Civ6Perf_Yields，0.4.0） | 文明6性能优化（完整版） | **新** | 与上一项一起：切换政体约 41 s → 约 3.6 s |
 
 这些插件都需要 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5；第一个条目不需要加载器。
 
@@ -139,6 +141,22 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 （离线：1,340 次查询 68–113 ms，插件 0.8–2.4 ms）；为每个模组找工坊条目时逐字符比较路径，每次点击约 80 ms（离线：210 个模组 138–295 ms，
 插件 0.9–3.4 ms）。最后一行是游戏在重新载入所有模组的配置，插件没有改这一步。兼容版不带插件，这些都不变。
 
+**换政策卡和切换政体（完整版 0.4.0 起，2026-12-26）**：DX12，第 81 回合、21 座城的和而不同存档，插件 Civ6Perf_Yields 和两个政策卡界面脚本一起开。
+“原来”和“现在”是两次启动，同一个存档、同样的三步操作，“原来”是停用本模组；每边一次。时间从录像上量：点确认后界面关闭，到顶栏的产出更新：
+
+| | 原来 | 现在 |
+|---|---|---|
+| 换 1 张政策卡 | 47.4 s | **0.3 s** |
+| 切换政体 | 41 s | **3.6 s** |
+| 切换政体后插满空槽 | 16.5 s | **1.4 s** |
+| 三步里主线程等待引擎的总时间（Profile.csv） | 80 s | **0.7 s** |
+
+三步之后顶栏的科技、文化、信仰、金币、食物、生产力，两边逐项相同。“现在”的录像里没有超过 0.7 s 的画面静止，“原来”最长一次 13 s。
+
+原因：换一张卡，界面也让引擎拆下、放回所有的卡；引擎每动一张卡，界面就把所有城市横幅重画一遍；卡上的每个加成作用到一座城，引擎都把这座城和
+玩家的界面数据整份重算一遍，一次切换政体约 1,516 遍，占 97% 的时间。前两个由界面脚本解决，两个版本都有；第三个由插件解决（合并成约 67 遍），
+只有完整版有。刷新城市横幅单独测过（2026-12-25，第 80 回合）：1.5–1.7 s（29–31 遍）→ 0.052–0.055 s（1 遍）；只装兼容版时只单独测过这一项。
+
 **退出到主菜单**：修复前整段退出（Profile.csv 的 HandleGameStateSwap）第一次 44.5 s，同一次启动里后几次 26.3–29.5 s。
 修复后，退出时同步表整表注销 66,898 次只用 1.0 s（第五次测试插件日志；第四次测试 1.2–1.4 s）。插件按每步耗时估算原版这一步要
 30–69 s，但这比原版实测的整段退出最短 26.3 s 还长，估算偏高，这里不用。修复后的整段退出时间没有写进测量报告，这里不列。
@@ -170,6 +188,9 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 | 第 79–82 回合 | 各轮测试（不同插件组合）中同一回合、同一玩家的统计数据（Player_Stats.csv）。不开插件的对照组覆盖第 79–80 回合，之后是插件组之间互相比较；从 80 回合档读档继续，和从 79 回合档一路玩下来也相同 | 逐项相同 |
 | 579 张表、192,297 行 | 第一个条目的数据库索引：两局导出的玩法数据库逐表逐行比较（和而不同全套） | 0 差异 |
 | 每次加载 | Lua 修复先在假地块上和原函数对比，结果不同（例如和而不同改了这个函数）就不替换 | 自检通过 |
+| 约 3,900 万次查找、46 万次插入 | 产出计算（Civ6Perf_Yields）：在游戏外用游戏自己的 GameCore 运行一个 104 座城的存档（清空政策、切换政体两次、一整个 AI 回合），逐次和原版比较；另有 22 项离线测试 | 0 不一致，全部通过 |
+| 约 5.8 万条加成、每座城六项产出 | 换政策卡和切换政体：在游戏外用游戏自己的 GameCore 把同样的操作（确认、换卡、切换政体、随机更换、换卡后再过一回合）用原版和本模组各执行一遍，每步之后比较 | 相同 |
+| 2,000 组随机更换 | 换政策卡：在游戏自己的 Lua 虚拟机里离线执行原版的完整清单和缩短后的清单，比较最后插着的卡 | 相同 |
 
 ### 8. 限制
 
@@ -260,6 +281,8 @@ down by another 24.3 s (**-42%**). Neither touches great works, so they should w
 | Sync table fix | Civ6 Performance (Full) | **New** | UNSERIALIZE phase of a save load 69.3 -> 12.0 s |
 | Save list read in blocks (Civ6Perf_SaveList, 0.3.0) | Civ6 Performance (Full) | **New** (not done before as far as the author knows) | freeze when the Load page opens: about 1.85 s -> 0.04-0.12 s (35-37 saves) |
 | Mod database queries and Workshop item lookup (Civ6Perf_ModQuery, 0.3.0) | Civ6 Performance (Full) | **New** (not done before as far as the author knows) | opening the Mods page: about 1.8 s -> 0.24 s (220+ mods) |
+| Policy changes send only the slots that changed, city banners redrawn once (0.4.0) | both items (Civ6 Performance (Compatible) since 0.4.0) | **New** | city banner redraws 1.5-1.7 s -> about 0.05 s (21 cities) |
+| Yield calculation (Civ6Perf_Yields, 0.4.0) | Civ6 Performance (Full) | **New** | together with the row above: switching government about 41 s -> about 3.6 s |
 
 The plugins need [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5; item 1 needs no loader.
 
@@ -331,6 +354,27 @@ value at a time and every query locks and unlocks Mods.sqlite by itself (offline
 (offline: 210 mods 138-295 ms, with the plugin 0.9-3.4 ms). The last row is the game reloading the configuration of all mods,
 which the plugin does not change. The Compatible edition has no plugin and is unchanged here.
 
+**Changing policy cards and switching government (full edition since 0.4.0, 2026-12-26)**: DX12, a turn-81 Harmony in Diversity save
+with 21 cities, the plugin Civ6Perf_Yields and the two policy card scripts together. "Before" and "now" are two sessions with the
+same save and the same three steps, "before" with this mod disabled; one run each. Times are read from the recordings, from the
+moment the screen closes after confirming until the yields in the top bar are updated:
+
+| | before | now |
+|---|---|---|
+| changing one policy card | 47.4 s | **0.3 s** |
+| switching government | 41 s | **3.6 s** |
+| filling the empty slots after that | 16.5 s | **1.4 s** |
+| main thread waiting for the engine, all three steps (Profile.csv) | 80 s | **0.7 s** |
+
+After each step science, culture, faith, gold, food and production in the top bar are the same in both sessions. The recording with the
+mod has no still picture longer than 0.7 s; without it the longest is 13 s.
+
+The causes: even for one card the interface makes the engine take out and put back all cards; for every card the engine touches, the
+interface redraws all city banners; and for every bonus of a card applied to a city, the engine recomputes all interface data of that
+city and of the player, about 1,516 times for one government change, 97% of its time. The interface scripts solve the first two (both
+editions), the plugin the third (merged to about 67 times, full edition only). The banner redraw was measured by itself (2026-12-25, turn
+80): 1.5-1.7 s (29-31 times) -> 0.052-0.055 s (once); it is the only number measured with the Compatible edition's part alone.
+
 **Quitting to the main menu**: before the fix the whole quit (HandleGameStateSwap in Profile.csv) took 44.5 s the first time and
 26.3–29.5 s on later quits in the same session. After the fix, unregistering the whole sync table at quit (66,898 entries) took 1.0 s
 (test 5 plugin log; 1.2–1.4 s in test 4). The plugin's per-step estimate for the vanilla version of that step is 30–69 s, but that is
@@ -370,6 +414,9 @@ This is what the author checked, not a guarantee.
 | turns 79–82 | player statistics (Player_Stats.csv) of the same turn and player across the test runs (different plugin sets). The control run without plugins covers turns 79–80; later turns compare plugin runs with each other; continuing from the turn-80 save matched playing on from the turn-79 save | identical |
 | 579 tables, 192,297 rows | item 1 database indexes: exported gameplay databases of two games compared table by table, row by row (full Harmony in Diversity) | 0 differences |
 | every load | the Lua fix first runs the original and the replacement on a fake plot and does not replace anything if they differ (e.g. Harmony in Diversity changed the function) | self-test passed |
+| about 39 million look-ups, 460,000 insertions | yield calculation (Civ6Perf_Yields): the game's own GameCore run outside the game on a save with 104 cities (all policies removed, two government changes, one whole AI turn), compared with the original call by call; plus 22 offline tests | 0 mismatches, all passed |
+| about 58,000 modifiers, six yields of every city | policy cards and government: the same actions (confirming, swapping, changing the government, random changes, one more turn after a change) run in the game's own GameCore outside the game with the original and with this mod, compared after every step | the same |
+| 2,000 random changes | policy cards: the original full list and the shortened list executed offline in the game's own Lua VM, final cards compared | the same |
 
 ### 8. Limits
 
