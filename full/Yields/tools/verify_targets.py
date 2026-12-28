@@ -10,6 +10,8 @@ Parses the four lists in src/YieldsTargets.h (YLD_PROLOGUES, YLD_SITES, YLD_RELS
     use only rax afterwards;
   * MergeYieldEvents: the four functions that send the city yield event ignore its result; every function that sends an event
     out of the game core passes Cache::Dispatcher::Send first; the cache handlers are only reached through that dispatcher;
+  * FastResourceYields / FastEntertainmentAmenities: both functions and everything they reach, virtual calls included, write
+    no memory but their stack; no absolute pointer to either exists; every caller uses only the returned integer;
   * with --plugin: the built plugin holds no local path or user name.
 Exit code 0 = all checks passed.   Usage: python verify_targets.py [--game ROOT] [--plugin DLL]
 """
@@ -78,6 +80,59 @@ def tail_bytes(args):
     return bytes(int(x, 16) for x in re.findall(r'\b0x[0-9A-F]{2}\b', args))
 
 
+# What the virtual calls reach, printed from the running GameCore (outside the game): map vtable +0x50, +0x58,
+# +0x60 and plot vtable +0x30.
+VIRTUAL = (0x52d10, 0x52e10, 0x52dc0, 0x5f090)
+
+
+def closure(im, md, roots):
+    """Follows every direct call and jump. Returns (functions, writes outside the stack, indirect calls)."""
+    seen, todo, bad, ind = set(), list(roots), [], []
+    while todo:
+        f = todo.pop()
+        if f in seen:
+            continue
+        seen.add(f)
+        work, vis, rsp = [f], set(), {'rsp'}
+        first = next(md.disasm(im.m[f:f + 16], f), None)
+        if first and first.op_str == 'rax, rsp':          # mov rax, rsp: the frame is addressed through rax until it is overwritten
+            rsp.add('rax')
+        while work:
+            a = work.pop()
+            while a not in vis:
+                i = next(md.disasm(im.m[a:a + 16], a), None)
+                if i is None:
+                    bad.append((f, a, 'undecodable'))
+                    break
+                vis.add(a)
+                o, m = i.operands, i.mnemonic
+                mem = o and o[0].type == x86.X86_OP_MEM
+                if m not in ('cmp', 'test', 'push', 'call', 'jmp', 'nop', 'comiss', 'ucomiss', 'bt') and mem and i.reg_name(o[0].mem.base) not in rsp:
+                    bad.append((f, a, m + ' ' + i.op_str))
+                if (m == 'xchg' and any(x.type == x86.X86_OP_MEM for x in o)) or i.prefix[0] == 0xf0 or m.startswith(('rep', 'stos', 'movs')) and m[4:5] in ('b', 'w', 'd', 'q', ' '):
+                    bad.append((f, a, m + ' ' + i.op_str))
+                if m == 'call' or (a != f and any(i.reg_name(r) in ('rax', 'eax', 'ax', 'al') for r in i.regs_access()[1])):
+                    rsp.discard('rax')
+                if m in ('ret', 'int3'):
+                    break
+                if m in ('call', 'jmp'):
+                    if o[0].type != x86.X86_OP_IMM:
+                        ind.append((f, a, i.op_str))
+                        if m == 'jmp':
+                            break
+                    elif m == 'call' or not f <= o[0].imm < f + 0x800:
+                        todo.append(o[0].imm)
+                        if m == 'jmp':
+                            break
+                    else:
+                        work.append(o[0].imm)
+                        break
+                elif m[0] == 'j':
+                    work.append(o[0].imm)
+                a = i.address + i.size
+    return seen, bad, ind
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--game', default=GAME)
@@ -112,7 +167,7 @@ def main():
         b = tail_bytes(b)
         rep(loc.exports.get(name) == int(rva, 16) and loc.m[int(rva, 16):int(rva, 16) + len(b)] == b, 'Localization export %-10s %s (%d bytes)' % (i, rva, len(b)))
         n += 1
-    rep(n == 43, '%d list entries parsed (expected 43)' % n)
+    rep(n == 70, '%d list entries parsed (expected 70)' % n)
 
     print('\n-- FastStepInsert --')
     rep(gc.branches_to(0x126780) == [(0x12fbf6, 0xe9), (0x27a609, 0xe8)], 'rotate is reached only from the two AddStep functions')
@@ -235,11 +290,35 @@ def main():
     rep(len(outs) >= 28 and all(any(0 < c - x < 0x30 for x in disp) for c in outs), 'all %d places that send an event out call the dispatcher right before' % len(outs))
     rep(not any(gc.branches_to(h) for h in (0x72770, 0xc0da0, 0xc6e90, 0xb42e0, 0xc4b40)), 'the five cache handlers have no direct caller')
 
+    print('\n-- FastResourceYields, FastEntertainmentAmenities --')
+    fns, bad, ind = closure(gc, md, [0x14c5f0, 0x1239a0])
+    rep(not bad, 'the two functions and the %d they reach by direct calls write only their stack %s' % (len(fns) - 2, bad))
+    rep(len(ind) == 5, 'five virtual calls: %s' % ', '.join('%#x %s' % (x[1], x[2]) for x in ind))
+    fns, bad, ind = closure(gc, md, VIRTUAL)
+    rep(not bad and not ind, 'their targets (%s) write only their stack %s' % (', '.join('%#x' % v for v in VIRTUAL), bad + ind))
+    for f, want in ((0x14c5f0, [0x1305cf]), (0x1239a0, [0x74169, 0x1238d6, 0x6cc349])):
+        got = [x for x, _ in gc.branches_to(f)]
+        rep(sorted(got) == sorted(want), '%#x is called only from %s' % (f, ', '.join(map(hex, got))))
+        rep(struct.pack('<Q', 0x180000000 + f) not in gc.m, '%#x has no absolute pointer to it' % f)
+        for c in got:
+            written, badi, used = set(), None, False
+            for i in dis(gc, c + 5, c + 0x30):
+                rd, wr = i.regs_access()
+                if any(full(i.reg_name(r)) in vol - written for r in rd) and i.mnemonic != 'xorps':
+                    badi = i
+                    break
+                used = used or any(i.reg_name(r) == 'eax' for r in rd)
+                written |= {full(i.reg_name(r)) for r in wr}
+                if used:
+                    break
+            rep(used and badi is None, 'caller %#x uses only eax after the call' % c)
+
     if a.plugin:
         print('\n-- plugin binary --')
         b = open(a.plugin, 'rb').read()
         low = b.lower() + b.replace(b'\0', b'').lower()
-        hits = [w for w in (os.environ.get('USERNAME', '').lower().encode() or b'?', b'\\users\\', b'.pdb', b'autociv\\', b'autociv/', b':\\', b'@gmail', b'.cpp', b'hookapi.h') if w in low]
+        hits = [w for w in (os.environ.get('USERNAME', '').lower().encode() or b'?', b'\\users\\', b'.pdb', b'autociv\\', b'autociv/', b'@gmail', b'.cpp', b'hookapi.h') if w in low]
+        hits += re.findall(rb'[A-Za-z]:[\\/][\w .-]{3}', b) + re.findall(rb'[A-Za-z]\0:\0[\\/]\0(?:[\w .-]\0){3}', b)   # a drive path, ASCII or UTF-16
         rep(not hits, 'no user name, local path, source or PDB name %s' % hits)
         print('sha256 ' + hashlib.sha256(b).hexdigest())
     print('\n%s' % ('FAILED %d' % len(FAILS) if FAILS else 'ALL PASS'))

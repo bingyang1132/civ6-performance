@@ -22,6 +22,10 @@ struct Config {
     bool fastFindUpdateChange = true;       // FastFindUpdateChange (default ON, result-identical)
     long long verifyFindUpdateChange = 0;   // VerifyFindUpdateChange: first N calls also run the original
     bool mergeYieldEvents = true;           // MergeYieldEvents (default ON): one cache refresh per city and policy card
+    bool fastResourceYields = true;         // FastResourceYields (default ON, result-identical)
+    long long verifyResourceYields = 0;     // VerifyResourceYields: first N calls also run the original
+    bool fastEntertainmentAmenities = true; // FastEntertainmentAmenities (default ON, result-identical)
+    long long verifyEntertainmentAmenities = 0;   // VerifyEntertainmentAmenities: first N calls also run the original
     bool logMerge = false;                  // LogMerge: one line per policy confirmation / government switch
     bool logCounts = false;                 // LogCounts: per-turn call counts (default OFF, see the ini)
     bool fileFound = false;
@@ -86,6 +90,10 @@ inline Config ParseConfig(const std::string& rawText) {
         if (key == "faststepinsert") slot = &c.fastStepInsert;
         else if (key == "fastfindupdatechange") slot = &c.fastFindUpdateChange;
         else if (key == "mergeyieldevents") slot = &c.mergeYieldEvents;
+        else if (key == "fastresourceyields") slot = &c.fastResourceYields;
+        else if (key == "fastentertainmentamenities") slot = &c.fastEntertainmentAmenities;
+        else if (key == "verifyresourceyields") count = &c.verifyResourceYields;
+        else if (key == "verifyentertainmentamenities") count = &c.verifyEntertainmentAmenities;
         else if (key == "logmerge") slot = &c.logMerge;
         else if (key == "logcounts") slot = &c.logCounts;
         else if (key == "verifystepinsert") count = &c.verifyStepInsert;
@@ -195,7 +203,8 @@ private:
 // ---------------- per-turn counters (LogCounts / verify mode only) ----------------
 // Striped, cache-line padded, interlocked adds: no lock on the hot path. One row per game turn is written when the first
 // call of another turn arrives, the last one at unload. A call racing with a flush may land in the next row; totals are exact.
-enum Ctr { kStepCalls, kStepMoved, kStepVerified, kStepMismatch, kFucCalls, kFucVerified, kFucMismatch, kCtrCount };
+enum Ctr { kStepCalls, kStepMoved, kStepVerified, kStepMismatch, kFucCalls, kFucVerified, kFucMismatch, kResCalls, kResVerified, kResMismatch,
+           kAmeCalls, kAmeVerified, kAmeMismatch, kCtrCount };
 
 class TurnStats {
 public:

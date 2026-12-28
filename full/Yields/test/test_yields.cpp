@@ -32,7 +32,7 @@ template <class T> static T Loc(const char* n) {
 
 // ---------------- loader stand-in ----------------
 static std::vector<std::string> g_loaderLog;
-static uintptr_t g_occupied, g_flip;                       // address held by "another plugin"; RVA whose byte reads changed
+static uintptr_t g_occupied, g_flip, g_flipBase;                       // address held by "another plugin"; RVA whose byte reads changed
 static std::map<uintptr_t, std::vector<unsigned char>> g_copies;
 static std::vector<void*> g_hooked;
 static void F_Log(const char* fmt, ...) {
@@ -41,9 +41,9 @@ static void F_Log(const char* fmt, ...) {
 }
 static bool F_IsImageLoaded(HookImageId) { return true; }
 static void* F_Resolve(HookImageId, uintptr_t rva, HookImageSection) {
-    if (g_flip >= rva && g_flip < rva + 0x130 && g_flip) {   // a private copy with one byte changed
+    if (g_flip && rva == g_flipBase) {   // a private copy with one byte changed
         auto& c = g_copies[rva];
-        c.assign(B + rva, B + rva + 0x200);
+        c.assign(B + rva, B + rva + 0x500);
         c[g_flip - rva] ^= 0x01;
         return c.data();
     }
@@ -363,7 +363,8 @@ static void TestFind(std::mt19937& r) {
 static void TestGuards() {
     using namespace yld;
     int bad = 0, n = 0;
-    auto flip = [&](uintptr_t at, const char* id) {
+    auto flip = [&](uintptr_t base, uintptr_t at, const char* id) {
+        g_flipBase = base;
         g_flip = at;
         Load("");
         const bool turnOnly = !strncmp(id, "EndTurn", 7);
@@ -371,18 +372,22 @@ static void TestGuards() {
         const bool verifyOnly = !strncmp(id, "Vec", 3);
         bool merge = !strncmp(id, "SendYield", 9);
         for (const char* m : { "CacheDispatch", "CityHandler", "FaithHandler", "TreasuryHandler", "CultureHandler", "TechsHandler", "CivicsExecute", "SetGovernment" }) merge = merge || !strcmp(id, m);
-        const bool ok = g_stepHooked == (find || turnOnly || verifyOnly || merge) && g_fucHooked == !find && g_mergeOn == !merge;
-        if (!ok) { ++bad; printf("      guard %s: step=%d find=%d merge=%d\n", id, g_stepHooked, g_fucHooked, g_mergeOn); }
+        auto in = [&](std::initializer_list<const char*> l) { for (const char* m : l) if (!strcmp(id, m)) return true; return false; };
+        const bool res = in({ "ResourceYield", "ResourceYieldBody", "CountBody", "EditPlayer", "EditMap", "PlotsFromRadius", "PlotFromIndex", "CityPlots", "WorkingCity", "VisibleResource", "ResourceDefs" });
+        const bool ame = in({ "Amenities", "AmenitiesBody", "EditPlayer", "EditMap", "BuildingDefs", "BuildingXP2Defs", "DefFind", "HasBuilding", "BuildingPillaged", "BuildingLocation", "FullyPowered",
+                              "DistrictById", "PlotDistance", "DistrictDefs", "HasDistrict", "DistrictsPillaged", "CityDistrict", "CurrentProject", "ProjectDefs" });
+        const bool ok = g_stepHooked == (find || turnOnly || verifyOnly || merge || res || ame) && g_fucHooked == !find && g_mergeOn == !merge && g_resHooked == !res && g_ameHooked == !ame;
+        if (!ok) { ++bad; printf("      guard %s: step=%d find=%d merge=%d res=%d ame=%d\n", id, g_stepHooked, g_fucHooked, g_mergeOn, g_resHooked, g_ameHooked); }
         ++n;
         Unload();
         g_flip = 0;
     };
-    for (const Prologue& p : kPrologues) { flip(p.rva, p.id); flip(p.rva + p.len - 1, p.id); }
-    for (const Site& s : kSites) { flip(s.rva, s.id); flip(s.rva + s.len - 1, s.id); }
+    for (const Prologue& p : kPrologues) { flip(p.rva, p.rva, p.id); flip(p.rva, p.rva + p.len - 1, p.id); }
+    for (const Site& s : kSites) { flip(s.rva, s.rva, s.id); flip(s.rva, s.rva + s.len - 1, s.id); }
     char m[120];
     snprintf(m, sizeof m, "fail closed: %d single-byte changes, each switches off exactly its own feature (%d wrong)", n, bad);
     Check(!bad, m);
-    g_flip = kPrologues[kP_VecTidy].rva;
+    g_flipBase = g_flip = kPrologues[kP_VecTidy].rva;
     Load("VerifyStepInsert=1\n");
     Check(!g_stepHooked && g_fucHooked, "fail closed: verify mode also needs VecCopy/VecTidy");
     Unload();
@@ -395,6 +400,14 @@ static void TestGuards() {
     Load("");
     Check(!g_stepHooked && g_fucHooked && LogHas("FastStepInsert=yielded"), "0x126780 held by another plugin: FastStepInsert yields, FastFindUpdateChange works");
     Unload();
+    g_occupied = 0x14c5f0;
+    Load("");
+    Check(g_ameHooked && g_fucHooked && !g_resHooked && LogHas("FastResourceYields=yielded"), "0x14c5f0 held by another plugin: FastResourceYields yields, the others work");
+    Unload();
+    g_occupied = 0x1239a0;
+    Load("");
+    Check(g_resHooked && g_fucHooked && !g_ameHooked && LogHas("FastEntertainmentAmenities=yielded"), "0x1239a0 held by another plugin: FastEntertainmentAmenities yields, the others work");
+    Unload();
     int half = 0;
     for (const uintptr_t at : { 0x5fb8c0, 0x7c670, 0x72770, 0xc0da0, 0xc6e90, 0xb42e0, 0xc4b40, 0x34840, 0x2850c0 }) {
         g_occupied = at;
@@ -404,10 +417,12 @@ static void TestGuards() {
     }
     Check(!half, "each of the nine MergeYieldEvents addresses held by another plugin: that feature stays off, the others work");
     g_occupied = 0;
-    Check(Load("FastStepInsert=0\nFastFindUpdateChange=off\nMergeYieldEvents=0\n") == 1 && g_hooked.empty(), "all options off: nothing hooked");
+    Check(Load("FastStepInsert=0\nFastFindUpdateChange=off\nMergeYieldEvents=0\nFastResourceYields=0\nFastEntertainmentAmenities=0\n") == 1 && g_hooked.empty(), "all options off: nothing hooked");
     Unload();
     Config c = ParseConfig("\xEF\xBB\xBF[x]\r\nFastStepInsert = no ; c\r\nVerifyStepInsert=12\r\nLogCounts=yes\r\nFoo=1\r\nVerifyFindUpdateChange=-3\r\n");
     Check(!c.fastStepInsert && c.verifyStepInsert == 12 && c.logCounts && c.fastFindUpdateChange && !c.verifyFindUpdateChange && c.warnings.size() == 2, "ini parsing: values, comments, defaults, warnings");
+    c = ParseConfig("FastResourceYields=0\nVerifyResourceYields=7\nFastEntertainmentAmenities=off\nVerifyEntertainmentAmenities=9\n");
+    Check(!c.fastResourceYields && c.verifyResourceYields == 7 && !c.fastEntertainmentAmenities && c.verifyEntertainmentAmenities == 9 && c.warnings.empty(), "ini parsing: the two new features");
     std::string shipped;
     ReadTextFile(L"..\\..\\Civ6PerformancePlugins\\Binaries\\Win64\\Plugins\\GameCore\\Civ6Perf_Yields.ini", &shipped);
     c = ParseConfig(shipped);

@@ -4,10 +4,11 @@
 
 ## 中文
 
-第二个条目“文明6性能优化（完整版）”0.4.0 的生成说明。创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3856548507>
-压缩包：[Releases](https://github.com/bingyang1132/civ6-performance/releases) 里的 `Civ6PerformancePlugins-0.4.0.zip`。
+第二个条目“文明6性能优化（完整版）”0.5.0 的生成说明。创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3856548507>
+压缩包：[Releases](https://github.com/bingyang1132/civ6-performance/releases) 里的 `Civ6PerformancePlugins-0.5.0.zip`。
 
-**0.4.0：后期换政策卡、切换政体不再卡住。新增游戏核心插件 Civ6Perf_Yields（产出计算更快），并带上兼容版 0.4.0 的两个政策卡界面脚本；原有的四个插件和 0.3.0 逐字节相同，
+**0.5.0：后期过回合更快，读档和开局生成地形前少等约 2 秒。带上兼容版 0.5.0 的地图钉界面脚本（装有地图钉模组 Detailed Map Tacks 时，
+读档后和每次轮到玩家时约 10 s → 不到 0.2 s）；Civ6Perf_Yields 更新到 0.2.0（新增两项）；新增全局插件 Civ6Perf_Terrain；其余四个插件和 0.4.0 逐字节相同，
 不改变游戏结果；Civ6DllMods 基础插件仍暂时移除。** 0.2.0 中人物颜色异常、边境线异常和联机进封建时代崩溃来自基础插件的两个模块
 （UnlockModelLimit：DX11 缓冲区没有释放，句柄耗尽；GreatWorkOptimizer：跳过与否不确定，联机不同步），已提交修复给作者
 （<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>）。作者发布修复版后再考虑加回。
@@ -16,11 +17,12 @@
 
 | 部分 | 来源 | 在模组里的位置 |
 |---|---|---|
-| 兼容版的全部 Lua/SQL | 本仓库 [`Civ6Performance/`](../Civ6Performance)，**逐字节相同、路径相同**（发布脚本从同一份源生成，检查脚本逐字节核对） | `Civ6Performance_LuaFix.lua`、`CityBannerManager_Civ6PerfPolicy.lua`、`ToolTipLoader_Civ6PerfPolicy.lua`、`SQL/`、`UI/FrontEnd/LoadSaveMenu_Shared.lua` |
+| 兼容版的全部 Lua/SQL | 本仓库 [`Civ6Performance/`](../Civ6Performance)，**逐字节相同、路径相同**（发布脚本从同一份源生成，检查脚本逐字节核对） | `Civ6Performance_LuaFix.lua`、`CityBannerManager_Civ6PerfPolicy.lua`、`ToolTipLoader_Civ6PerfPolicy.lua`、`ToolTipLoader_Civ6PerfMapTacks.lua`、`SQL/`、`UI/FrontEnd/LoadSaveMenu_Shared.lua` |
 | 本仓库自己的两个插件：Civ6Perf_GameCore（游戏核心插件：SkipHumanGreatWorks、FastPlotChangedRequirement）和 Civ6Perf_SyncFix（全局插件：同步表修复） | 0.1.1 随附的文件，**原样**（文件版本 0.1.0）。源码、离线测试和构建脚本在 [`archive/plugins/`](../archive/plugins/README.md)（`/Brepro`，可逐字节复现这两个 DLL）；设置文件 [`Civ6Perf_GameCore.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/GameCore/Civ6Perf_GameCore.ini)、[`Civ6Perf_SyncFix.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/Global/Civ6Perf_SyncFix.ini) | `Binaries/Win64/Plugins/GameCore/Civ6Perf_GameCore.dll`、`.ini`；`Binaries/Win64/Plugins/Global/Civ6Perf_SyncFix.dll`、`.ini` |
 | 本仓库自己的 Civ6Perf_SaveList 0.1.0（全局插件：存档列表） | 0.3.0 新增。源码、地址核对脚本、离线测试和构建脚本在 [`SaveList/`](SaveList)（`/Brepro`，可逐字节复现这个 DLL）；设置文件 [`Civ6Perf_SaveList.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/Global/Civ6Perf_SaveList.ini) | `Binaries/Win64/Plugins/Global/Civ6Perf_SaveList.dll`、`.ini` |
 | 本仓库自己的 Civ6Perf_ModQuery 0.1.0（全局插件：主菜单和模组页） | 0.3.0 新增。源码、地址核对脚本、离线测试和构建脚本在 [`ModQuery/`](ModQuery)（`/Brepro`，可逐字节复现这个 DLL）；设置文件 [`Civ6Perf_ModQuery.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/Global/Civ6Perf_ModQuery.ini) | `Binaries/Win64/Plugins/Global/Civ6Perf_ModQuery.dll`、`.ini` |
-| 本仓库自己的 Civ6Perf_Yields 0.1.0（游戏核心插件：产出计算） | 0.4.0 新增。源码、地址核对脚本、离线测试和构建脚本在 [`Yields/`](Yields)（`/Brepro`，可逐字节复现这个 DLL）；设置文件 [`Civ6Perf_Yields.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/GameCore/Civ6Perf_Yields.ini) | `Binaries/Win64/Plugins/GameCore/Civ6Perf_Yields.dll`、`.ini` |
+| 本仓库自己的 Civ6Perf_Yields 0.2.0（游戏核心插件：产出计算） | 0.4.0 新增，0.5.0 更新。源码、地址核对脚本、离线测试和构建脚本在 [`Yields/`](Yields)（`/Brepro`，可逐字节复现这个 DLL）；设置文件 [`Civ6Perf_Yields.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/GameCore/Civ6Perf_Yields.ini) | `Binaries/Win64/Plugins/GameCore/Civ6Perf_Yields.dll`、`.ini` |
+| 本仓库自己的 Civ6Perf_Terrain 0.1.0（全局插件：生成地形前的地块扫描） | 0.5.0 新增。源码、地址核对脚本、离线测试和构建脚本在 [`Terrain/`](Terrain)（`/Brepro`，可逐字节复现这个 DLL）；设置文件 [`Civ6Perf_Terrain.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/Global/Civ6Perf_Terrain.ini) | `Binaries/Win64/Plugins/Global/Civ6Perf_Terrain.dll`、`.ini` |
 | Civ6DllLoader 1.5.5 的薄壳和加载器本体 | [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 官方发布包，原样，经作者同意随附（见 [`THIRD_PARTY_Civ6DllLoader.txt`](Civ6PerformancePlugins/THIRD_PARTY_Civ6DllLoader.txt)） | `Binaries/Win64/GameCore_XP2_Shell_FinalRelease.dll`、`Binaries/Win64/Civ6DllLoader.runtime.dll` |
 
 | 插件文件 | sha256（前四个和 0.1.1 相同） |
@@ -33,14 +35,16 @@
 | `Civ6Perf_SaveList.ini` | `da9c851a5cb4eef2c3fd2426a1ec1d74ec49d4bd90b9105702f870990781f009` |
 | `Civ6Perf_ModQuery.dll` | `1e687bd27aefdaff99e1508044731690df5c7a82ac88d15093e73c2948f86be4` |
 | `Civ6Perf_ModQuery.ini` | `6d51803dfd6aa28b6c4060591b39d0350f272d65ecae00037e0598163c6624bf` |
-| `Civ6Perf_Yields.dll` | `d26d6f3f0bf4fc271568d624a972a5cd13b767489e970d88cdb2514b5b03914a` |
-| `Civ6Perf_Yields.ini` | `e556b057c619f2deb1ed2a9bfda9f619936a443df0b148076f09f524d607d46e` |
+| `Civ6Perf_Yields.dll` | `e7c1131a355379f967af907aa89916f6b9ccb7696063aced1527e127db832c99` |
+| `Civ6Perf_Yields.ini` | `ed97f0cbaa3f1b01d4172a95df1698849ffc33cf0fbd78976304ed47b6b7a59a` |
+| `Civ6Perf_Terrain.dll` | `85fd7bc5be98d62fb9a455a5b084bd8a6429e879169190f270032e74cc824f67` |
+| `Civ6Perf_Terrain.ini` | `ab9e7affa06a1be6997e44cee27f7b575ae3dabde96ebdfd5ed111d906a51a39` |
 
 本文件夹里的 [`Civ6PerformancePlugins/`](Civ6PerformancePlugins) 是模组自己的文本文件（modinfo、自动安装加载器的 `Config.sql`、标记文件、说明、
-五个插件的 ini、`SHA256SUMS.txt`），不含二进制文件，也不重复兼容版的 Lua/SQL。Civ6Perf_GameCore 和 Civ6Perf_SyncFix 的 ini 也是 0.1.1 的原样，文件头写着当时的模组名
+六个插件的 ini、`SHA256SUMS.txt`），不含二进制文件，也不重复兼容版的 Lua/SQL。Civ6Perf_GameCore 和 Civ6Perf_SyncFix 的 ini 也是 0.1.1 的原样，文件头写着当时的模组名
 “文明6性能优化-可选插件 0.1.1”。
 
-**五个插件做什么**（都不改变游戏结果）：
+**六个插件做什么**（都不改变游戏结果）：
 - SkipHumanGreatWorks：游戏每回合会替人类玩家也跑一遍“巨作收藏分析”（`AI::CultureAi_GreatWorks::Execute`，AI 自动摆放巨作的搜索；
   作者的和而不同后期存档上每回合 94–160 s），算出的方案对人类从不执行。插件对人类只调用 `CalculateGreatWorkValues` 并设置这项任务的
   完成标记（原版在这项分析结尾做的同一步），跳过搜索本身；AI 玩家不变。这一项是 Civ6DllMods 的 GreatWorkOptimizer 先做的。
@@ -76,12 +80,23 @@
     引擎自己的移动构造函数（同一个 vector 扩容时用的）也是逐成员照搬。
   - FastFindUpdateChange：`City::Buildings::FindUpdateChange` 逐项查找时，原版几乎每一项都重新取一次玩家的建筑表；插件整个列表只取一次，
     查找顺序和返回的项相同。
+  - FastResourceYields（0.5.0 新增）：有的加成按“城市改良了几种资源”给产出。原版对每一种资源都把城市的地块从头走一遍；
+    插件只走一遍，同时记下所有资源。没有这类加成时用不到。
+  - FastEntertainmentAmenities（0.5.0 新增）：计算娱乐带来的宜居度时，原版对每一种建筑先查资料，再看城市有没有；插件先问有没有，有才查。
+    这两项什么都不缓存，每次都现读引擎的数据。游戏外单线程跑同一回合约 31.6 s → 19.4 s；游戏里大多并行，省得少一些，没有单独测过。
   - 涉及的函数和代码字节在每局加载时逐个核对，有任何不同，对应的那一项就不挂钩。
-  - 离线测试：把游戏自己的两个 DLL 加载进测试程序，原版函数和插件函数逐次比较，22 项全部通过。又在游戏外用游戏自己的 GameCore 运行
+  - 离线测试：把游戏自己的两个 DLL 加载进测试程序，原版函数和插件函数逐次比较，25 项全部通过。又在游戏外用游戏自己的 GameCore 运行
     一个 104 座城的存档（清空政策、切换政体两次、一整个 AI 回合），比较了约 3,900 万次查找和 46 万次插入，没有一次不同。
     合并事件这一项：同一串操作（确认、换卡、切换政体、随机更换、换卡后再过一回合）分别用原版和插件执行，槽里的卡、约 5.8 万条加成的状态和
     每座城的六项产出全部相同。
   - 实机（第 81 回合、21 座城的和而不同存档，2026-12-26，和两个政策卡界面脚本一起）：数字见 [REPORT.md](../REPORT.md) 第 5 节。
+    0.5.0 新增的两项在实机里抽查了 15,000 + 41,518 次，没有一次和原版不同（2026-12-27）。
+- 地形（Civ6Perf_Terrain，全局插件）：
+  - 读档和开局生成地形前，引擎要为每一小块地形列出附近的地块，每一小块都把全图扫描一遍（106×66 的地图约 3,700 万次判断，单线程）。
+    插件先算出哪些行、哪些列可能选中，只判断这些地块，算式和先后顺序不变，所以列表相同。列表放进游戏自己的数组，内存也由游戏自己的函数分配。
+  - 地图尺寸或地块位置不符合预期时，交回原版函数。涉及的 12 个函数启动时逐个核对，有任何不同就什么都不挂钩。
+  - 离线测试（两个游戏 exe，各 1,000 张随机地图、3,000 次调用）：由游戏自己的代码创建、读取和释放列表，和原版逐字节相同，没有多出或错误释放的内存。
+  - 实机（DX12，106×66，2026-12-27）：1.8–2.3 s → 约 1.5 ms；测试版在三次读档时和原版的结果逐项比较，三次相同。DX11 只做过离线测试。
 
 另一个插件已经挂在同一地址时，对应的那一项让出并写日志。
 
@@ -91,15 +106,17 @@
 
 经过：0.1.x 随附这两个插件。0.2.0 改为随附 Civ6DllMods 基础插件（1.0.0.4），因为同样的三项功能都在基础插件里（GreatWorkOptimizer
 是 Civ6DllMods 先做的；CityPlotScan、SyncArchiveIndex 由本仓库作者移植进去）。0.2.1 紧急移除了基础插件；0.2.2 只用自己的插件补回巨作一项；
-0.2.3 把 0.1.1 的两个插件原样放回来；0.3.0 新增 Civ6Perf_SaveList 和 Civ6Perf_ModQuery；0.4.0 新增 Civ6Perf_Yields 和两个政策卡界面脚本。
+0.2.3 把 0.1.1 的两个插件原样放回来；0.3.0 新增 Civ6Perf_SaveList 和 Civ6Perf_ModQuery；0.4.0 新增 Civ6Perf_Yields 和两个政策卡界面脚本；
+0.5.0 新增 Civ6Perf_Terrain 和地图钉界面脚本，更新 Civ6Perf_Yields。
 
 ## English
 
-How item 2, "Civ6 Performance (Full)" 0.4.0, is put together. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3856548507>
-Zip: `Civ6PerformancePlugins-0.4.0.zip` on the [Releases](https://github.com/bingyang1132/civ6-performance/releases) page.
+How item 2, "Civ6 Performance (Full)" 0.5.0, is put together. Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3856548507>
+Zip: `Civ6PerformancePlugins-0.5.0.zip` on the [Releases](https://github.com/bingyang1132/civ6-performance/releases) page.
 
-**0.4.0: changing policy cards or the government no longer freezes the late game. New GameCore plugin Civ6Perf_Yields (faster
-yield calculation), plus the two policy card scripts of the Compatible edition 0.4.0. The other four plugins are byte-identical to 0.3.0, game results are unchanged, and the Civ6DllMods base plugin is still temporarily
+**0.5.0: faster late-game turns, and about 2 s less before terrain is generated for a loaded save or a new game. It carries the map
+tack script of the Compatible edition 0.5.0 (with the Detailed Map Tacks mod, about 10 s -> under 0.2 s after loading and at the
+start of each of your turns), Civ6Perf_Yields 0.2.0 with two more parts, and the new Global plugin Civ6Perf_Terrain. The other four plugins are byte-identical to 0.4.0, game results are unchanged, and the Civ6DllMods base plugin is still temporarily
 removed.** The wrong character colours, broken borders and multiplayer crash on entering the Medieval Era in 0.2.0 came from
 two of its modules (UnlockModelLimit: DX11 buffers never released, handle exhaustion; GreatWorkOptimizer: nondeterministic
 skip, multiplayer desync); a fix was sent to its authors (<https://github.com/Civ6DllCommunity/Civ6DllMods/pull/7>). Adding it back will be considered once they
@@ -109,11 +126,12 @@ The full edition consists of:
 
 | Part | Source | Place in the mod |
 |---|---|---|
-| All Lua/SQL of the Compatible edition | [`Civ6Performance/`](../Civ6Performance) of this repository, **byte-identical, same paths** (generated from the same source by the release script, compared byte by byte by the checks) | `Civ6Performance_LuaFix.lua`, `CityBannerManager_Civ6PerfPolicy.lua`, `ToolTipLoader_Civ6PerfPolicy.lua`, `SQL/`, `UI/FrontEnd/LoadSaveMenu_Shared.lua` |
+| All Lua/SQL of the Compatible edition | [`Civ6Performance/`](../Civ6Performance) of this repository, **byte-identical, same paths** (generated from the same source by the release script, compared byte by byte by the checks) | `Civ6Performance_LuaFix.lua`, `CityBannerManager_Civ6PerfPolicy.lua`, `ToolTipLoader_Civ6PerfPolicy.lua`, `ToolTipLoader_Civ6PerfMapTacks.lua`, `SQL/`, `UI/FrontEnd/LoadSaveMenu_Shared.lua` |
 | This repository's own two plugins: Civ6Perf_GameCore (GameCore plugin: SkipHumanGreatWorks, FastPlotChangedRequirement) and Civ6Perf_SyncFix (Global plugin: sync table fix) | the files shipped with 0.1.1, **unchanged** (file version 0.1.0). Source, offline tests and build scripts: [`archive/plugins/`](../archive/plugins/README.md) (`/Brepro`, rebuilds both DLLs byte for byte); settings files [`Civ6Perf_GameCore.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/GameCore/Civ6Perf_GameCore.ini), [`Civ6Perf_SyncFix.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/Global/Civ6Perf_SyncFix.ini) | `Binaries/Win64/Plugins/GameCore/Civ6Perf_GameCore.dll`, `.ini`; `Binaries/Win64/Plugins/Global/Civ6Perf_SyncFix.dll`, `.ini` |
 | This repository's own Civ6Perf_SaveList 0.1.0 (Global plugin: save list) | new in 0.3.0. Source, address check, offline test and build script: [`SaveList/`](SaveList) (`/Brepro`, rebuilds the DLL byte for byte); settings file [`Civ6Perf_SaveList.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/Global/Civ6Perf_SaveList.ini) | `Binaries/Win64/Plugins/Global/Civ6Perf_SaveList.dll`, `.ini` |
 | This repository's own Civ6Perf_ModQuery 0.1.0 (Global plugin: main menu and Mods page) | new in 0.3.0. Source, address check, offline test and build script: [`ModQuery/`](ModQuery) (`/Brepro`, rebuilds the DLL byte for byte); settings file [`Civ6Perf_ModQuery.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/Global/Civ6Perf_ModQuery.ini) | `Binaries/Win64/Plugins/Global/Civ6Perf_ModQuery.dll`, `.ini` |
-| This repository's own Civ6Perf_Yields 0.1.0 (GameCore plugin: yield calculation) | new in 0.4.0. Source, address check, offline test and build script: [`Yields/`](Yields) (`/Brepro`, rebuilds the DLL byte for byte); settings file [`Civ6Perf_Yields.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/GameCore/Civ6Perf_Yields.ini) | `Binaries/Win64/Plugins/GameCore/Civ6Perf_Yields.dll`, `.ini` |
+| This repository's own Civ6Perf_Yields 0.2.0 (GameCore plugin: yield calculation) | new in 0.4.0, updated in 0.5.0. Source, address check, offline test and build script: [`Yields/`](Yields) (`/Brepro`, rebuilds the DLL byte for byte); settings file [`Civ6Perf_Yields.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/GameCore/Civ6Perf_Yields.ini) | `Binaries/Win64/Plugins/GameCore/Civ6Perf_Yields.dll`, `.ini` |
+| This repository's own Civ6Perf_Terrain 0.1.0 (Global plugin: plot scan before terrain generation) | new in 0.5.0. Source, address check, offline test and build script: [`Terrain/`](Terrain) (`/Brepro`, rebuilds the DLL byte for byte); settings file [`Civ6Perf_Terrain.ini`](Civ6PerformancePlugins/Binaries/Win64/Plugins/Global/Civ6Perf_Terrain.ini) | `Binaries/Win64/Plugins/Global/Civ6Perf_Terrain.dll`, `.ini` |
 | Shell and runtime of Civ6DllLoader 1.5.5 | official release of [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader), unchanged, included with its author's permission (see [`THIRD_PARTY_Civ6DllLoader.txt`](Civ6PerformancePlugins/THIRD_PARTY_Civ6DllLoader.txt)) | `Binaries/Win64/GameCore_XP2_Shell_FinalRelease.dll`, `Binaries/Win64/Civ6DllLoader.runtime.dll` |
 
 | Plugin file | sha256 (the first four are the same as in 0.1.1) |
@@ -126,15 +144,17 @@ The full edition consists of:
 | `Civ6Perf_SaveList.ini` | `da9c851a5cb4eef2c3fd2426a1ec1d74ec49d4bd90b9105702f870990781f009` |
 | `Civ6Perf_ModQuery.dll` | `1e687bd27aefdaff99e1508044731690df5c7a82ac88d15093e73c2948f86be4` |
 | `Civ6Perf_ModQuery.ini` | `6d51803dfd6aa28b6c4060591b39d0350f272d65ecae00037e0598163c6624bf` |
-| `Civ6Perf_Yields.dll` | `d26d6f3f0bf4fc271568d624a972a5cd13b767489e970d88cdb2514b5b03914a` |
-| `Civ6Perf_Yields.ini` | `e556b057c619f2deb1ed2a9bfda9f619936a443df0b148076f09f524d607d46e` |
+| `Civ6Perf_Yields.dll` | `e7c1131a355379f967af907aa89916f6b9ccb7696063aced1527e127db832c99` |
+| `Civ6Perf_Yields.ini` | `ed97f0cbaa3f1b01d4172a95df1698849ffc33cf0fbd78976304ed47b6b7a59a` |
+| `Civ6Perf_Terrain.dll` | `85fd7bc5be98d62fb9a455a5b084bd8a6429e879169190f270032e74cc824f67` |
+| `Civ6Perf_Terrain.ini` | `ab9e7affa06a1be6997e44cee27f7b575ae3dabde96ebdfd5ed111d906a51a39` |
 
 [`Civ6PerformancePlugins/`](Civ6PerformancePlugins) in this folder holds the mod's own text files (modinfo, the `Config.sql` that installs the
-loader, the marker file, the readme, the five plugin inis, `SHA256SUMS.txt`); no binaries, and not a second copy of the
+loader, the marker file, the readme, the six plugin inis, `SHA256SUMS.txt`); no binaries, and not a second copy of the
 Compatible edition's Lua/SQL. The inis of Civ6Perf_GameCore and Civ6Perf_SyncFix are also unchanged from 0.1.1; their header names the mod as it was called then,
 "Civ6 Performance - Optional Plugins 0.1.1".
 
-**What the five plugins do** (none changes game results):
+**What the six plugins do** (none changes game results):
 - SkipHumanGreatWorks: every turn the game also runs the "great work collection analysis" for human players
   (`AI::CultureAi_GreatWorks::Execute`, the AI's great-work placement search; 94-160 s per turn on the author's late-game HD
   save) and never applies its result to a human. For humans the plugin only calls `CalculateGreatWorkValues` and sets the
@@ -187,15 +207,33 @@ Compatible edition's Lua/SQL. The inis of Civ6Perf_GameCore and Civ6Perf_SyncFix
     constructor, which the same vector uses when it grows, also copies the members as they are.
   - FastFindUpdateChange: `City::Buildings::FindUpdateChange` fetches the player's building table again for almost every entry
     it looks at; the plugin fetches it once for the whole list. Search order and the entry returned are the same.
+  - FastResourceYields (new in 0.5.0): some bonuses give yields per resource type a city has improved. The original walks the
+    city's plots once for every resource type; the plugin walks them once and notes all resources. Not used without such a bonus.
+  - FastEntertainmentAmenities (new in 0.5.0): for amenities from entertainment, the original looks up every building's data
+    before it asks whether the city has the building; the plugin asks first. Neither of these two parts caches anything; both read
+    the engine's data on every call. The same turn outside the game on one thread: about 31.6 s -> 19.4 s; in the game most of this
+    runs in parallel, so the gain is smaller and was not measured separately.
   - The functions and code bytes involved are checked when a game loads; any difference and that feature is not hooked.
   - Offline test: the game's own two DLLs are loaded into a test program and the original and the plugin's functions are
-    compared call by call; all 22 tests pass. The game's own GameCore was also run outside the game on a save
+    compared call by call; all 25 tests pass. The game's own GameCore was also run outside the game on a save
     with 104 cities (all policies removed, two government changes, one whole AI turn): about 39 million look-ups and 460,000
     insertions were compared with the original, with no difference. For the merged events the same actions (confirming, swapping,
     changing the government, random changes, one more turn after a change) were run with the original and with the plugin: the
     cards in the slots, the state of about 58,000 modifiers and the six yields of every city are all the same.
   - In game (turn-81 HD save with 21 cities, 2026-12-26, together with the two policy card scripts): numbers in
-    [REPORT.md](../REPORT.md), section 5.
+    [REPORT.md](../REPORT.md), section 5. The two parts new in 0.5.0 were spot-checked in game: 15,000 + 41,518 calls, none
+    different from the original (2026-12-27).
+- Terrain (Civ6Perf_Terrain, Global plugin):
+  - Before terrain is generated for a loaded save or a new game, the engine lists the plots near every small piece of terrain and
+    scans the whole map for each piece (about 37 million tests on a 106×66 map, on one thread). The plugin first works out which
+    rows and columns can match and tests only those plots, with the same formulas in the same order, so the list is the same. It
+    goes into the game's own arrays, allocated by the game's own function.
+  - If the map size or the plot positions are not as expected, the original function runs. The 12 functions involved are checked
+    at start; any difference and nothing is hooked.
+  - Offline test (both game executables, 1,000 random maps and 3,000 calls each): the game's own code creates, reads and frees the lists; they are
+    byte-identical to the original's, with no memory left over or freed wrongly.
+  - In game (DX12, 106×66, 2026-12-27): 1.8-2.3 s -> about 1.5 ms; during three save loads a test build was compared with the
+    original item by item, identical all three times. DX11 was tested offline only.
 
 If another plugin already hooks the same address, that part steps back and logs it.
 
@@ -209,4 +247,5 @@ History: 0.1.x shipped these two plugins. 0.2.0 bundled the Civ6DllMods base plu
 functions are in it (GreatWorkOptimizer was done first by Civ6DllMods; CityPlotScan and SyncArchiveIndex were ported there by
 this repository's author). 0.2.1 removed the base plugin as a hotfix; 0.2.2 brought back only the great-work skip with our own
 plugin; 0.2.3 put the two 0.1.1 plugins back unchanged; 0.3.0 added Civ6Perf_SaveList and
-Civ6Perf_ModQuery; 0.4.0 adds Civ6Perf_Yields and the two policy card scripts.
+Civ6Perf_ModQuery; 0.4.0 added Civ6Perf_Yields and the two policy card scripts; 0.5.0 adds
+Civ6Perf_Terrain and the map tack script and updates Civ6Perf_Yields.

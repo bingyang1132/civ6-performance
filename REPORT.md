@@ -1,17 +1,18 @@
-# 实测报告 / Measurement report：文明6性能优化（兼容版） 0.4.0 + 文明6性能优化（完整版） 0.4.0
+# 实测报告 / Measurement report：文明6性能优化（兼容版） 0.5.0 + 文明6性能优化（完整版） 0.5.0
 
 [中文](#中文) | [English](#english)
 
-> 除第 5 节“打开读档页和存档页”（2026-12-21，Civ6Perf_SaveList）、“主菜单和模组页”（2026-12-22，Civ6Perf_ModQuery）和“换政策卡和切换政体”（2026-12-26，Civ6Perf_Yields 和政策卡界面脚本）外，这些数字是 0.1.x（本项目自己的两个插件）的实测。
-> 完整版 0.4.0 随附的这两个插件和 0.1.1 逐字节相同，不带 Civ6DllMods 基础插件，见 [README.md](README.md)。
+> 除第 5 节“打开读档页和存档页”（2026-12-21，Civ6Perf_SaveList）、“主菜单和模组页”（2026-12-22，Civ6Perf_ModQuery）、“换政策卡和切换政体”（2026-12-26，Civ6Perf_Yields 和政策卡界面脚本）及其后三段，以及第 4 节的“再测一次”（2026-12-27）外，这些数字是 0.1.x（本项目自己的两个插件）的实测。
+> 完整版 0.5.0 随附的这两个插件和 0.1.1 逐字节相同，不带 Civ6DllMods 基础插件，见 [README.md](README.md)。
 > Except for "Opening the Load and Save pages" (2026-12-21, Civ6Perf_SaveList), "Main menu and Mods page" (2026-12-22,
-> Civ6Perf_ModQuery) and "Changing policy cards and switching government" (2026-12-26, Civ6Perf_Yields and the policy card scripts) in section 5, these numbers were measured with
-> 0.1.x (this project's own two plugins). The full edition 0.4.0 ships these two byte-identical to 0.1.1 and does not bundle the Civ6DllMods base plugin, see [README.md](README.md).
+> Civ6Perf_ModQuery), "Changing policy cards and switching government" (2026-12-26, Civ6Perf_Yields and the policy card scripts) and the three parts after it in section 5,
+> and "Measured again" in section 4 (2026-12-27), these numbers were measured with
+> 0.1.x (this project's own two plugins). The full edition 0.5.0 ships these two byte-identical to 0.1.1 and does not bundle the Civ6DllMods base plugin, see [README.md](README.md).
 
 ## 中文
 
 在作者的一局和而不同 + 百余个工坊模组的后期存档上：一个后期回合的游戏核心时间 **218.0 s → 33.5 s**，读档 **143 s → 72 s**，
-按下“结束回合”到真正轮到你 **202 s → 56 s**；各轮测试中同一回合、同一玩家的统计数据逐项相同。下面每个数字都写了条件和基线。
+按下“结束回合”到真正轮到你 **202 s → 56 s**（0.5.0 再测，第 81、82 回合 43–49 s）；各轮测试中同一回合、同一玩家的统计数据逐项相同。下面每个数字都写了条件和基线。
 仓库说明见 [README.md](README.md)。
 
 **共同条件**：作者的电脑，Windows 11，Steam 版《文明6》1.0.12.74，风云变幻规则，和而不同全套 + 百余个工坊模组。后期存档：
@@ -77,6 +78,9 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 | 模组数据库查询和工坊条目查找（Civ6Perf_ModQuery，0.3.0） | 文明6性能优化（完整版） | **新**（据作者所知以前没有人做过） | 打开模组页约 1.8 s → 0.24 s（220 多个模组） |
 | 换政策卡只提交有变化的槽，城市横幅只刷新一次（0.4.0） | 两个条目都有（文明6性能优化（兼容版） 从 0.4.0 起） | **新** | 刷新城市横幅 1.5–1.7 s → 约 0.05 s（21 座城） |
 | 产出计算（Civ6Perf_Yields，0.4.0） | 文明6性能优化（完整版） | **新** | 与上一项一起：切换政体约 41 s → 约 3.6 s |
+| 地图钉模组 Detailed Map Tacks 的加成先筛选再计算（0.5.0） | 两个条目都有 | **新**，计算用的仍是该模组自己的代码 | 读档后和每次轮到玩家时约 10 s → 0.12–0.19 s |
+| 按改良资源种类的产出、娱乐宜居度（Civ6Perf_Yields 0.2.0，0.5.0） | 文明6性能优化（完整版） | **新** | 游戏外单线程跑同一回合约 31.6 s → 19.4 s |
+| 生成地形前的地块扫描（Civ6Perf_Terrain，0.5.0） | 文明6性能优化（完整版） | **新** | 每次读档或开局 1.8–2.3 s → 约 1.5 ms |
 
 这些插件都需要 [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5；第一个条目不需要加载器。
 
@@ -91,6 +95,17 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 | 全部修复（发布版） | **56 s** | 第五次测试 |
 
 这比游戏核心时间长，因为还包括画面、界面和自动存档；切的回合也不同（第 80 回合的 AI 加上第 81 回合人类的开始）。
+
+**再测一次（0.5.0，2026-12-27）**：DX12，同一局，完整版 0.4.0 加上 0.5.0 新增的部分（地形一项当时只比较，不加速），录像软件开着，每个回合 1 次。
+回合和条件都与上表不同，只作参考：
+
+| 回合 | 结束回合到真正轮到你 | 其中人类回合开始的处理 |
+|---|---|---|
+| 第 81 回合结束 | 42.9 s | 7.0 s |
+| 第 82 回合结束（战略视图） | 49.3 s | 7.6 s |
+| 以前的第 80 回合结束（0.4.0 之前的版本，4 次） | 58.9–61.8 s | 16.4–18.4 s |
+
+人类回合开始少掉的约 10 s，和第 5 节“地图钉”量到的时间相当。
 
 三种计时各说明什么：
 
@@ -157,6 +172,29 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 玩家的界面数据整份重算一遍，一次切换政体约 1,516 遍，占 97% 的时间。前两个由界面脚本解决，两个版本都有；第三个由插件解决（合并成约 67 遍），
 只有完整版有。刷新城市横幅单独测过（2026-12-25，第 80 回合）：1.5–1.7 s（29–31 遍）→ 0.052–0.055 s（1 遍）；只装兼容版时只单独测过这一项。
 
+**地图钉（两个版本 0.5.0 起，2026-12-27）**：装有 [Detailed Map Tacks](https://steamcommunity.com/sharedfiles/filedetails/?id=2428969051) 时，它在读档后和每次轮到玩家时
+重新计算图钉的产出，这段时间画面停住。同一局和而不同存档，第 81、82 回合，DX12（Profile.csv 里 `dmt_yieldcalculator` 一项）：
+
+| | 原来 | 现在 |
+|---|---|---|
+| 每次轮到玩家时 | 9.8–10.5 s | **0.12 s、0.17 s** |
+| 读档后 | 9.9 s | **0.15–0.19 s**（3 次） |
+
+原因：它把全部 57,634–59,002 条加成逐条交给引擎判断条件，而和图钉产出有关的只有 47 条。判断条件的那个引擎接口一次要 0.4–0.7 ms；
+现在先用另外几个不到 2 µs 的查询把 47 条挑出来，再由它自己的代码计算。加成少的早期存档差别不大（离线，第 38 回合：0.64 s → 0.40 s）。
+
+**生成地形前的扫描（完整版 0.5.0 起，插件 Civ6Perf_Terrain，2026-12-27）**：读档和开局时，引擎为每一小块地形列出附近的地块，
+每一小块都扫描整张地图。106×66 的地图，DX12，三次读档：
+
+| | 原来 | 现在 |
+|---|---|---|
+| 列出附近地块 | 1.8–2.3 s | **约 1.5 ms** |
+
+三次都由测试版和原版的结果逐项比较，完全相同。这只是读档的一小步，生成地形的其他步骤没有变；地图小时省得少。
+
+**按改良资源种类的产出、娱乐宜居度（完整版 0.5.0 起，Civ6Perf_Yields 0.2.0）**：在游戏外用游戏自己的 GameCore，单线程跑同一个第 80 回合，
+约 31.6 s → 19.4 s。游戏里这些计算大多并行，省得少一些，没有单独测过。第一项只在有“按改良资源种类给产出”的加成时才有用。
+
 **退出到主菜单**：修复前整段退出（Profile.csv 的 HandleGameStateSwap）第一次 44.5 s，同一次启动里后几次 26.3–29.5 s。
 修复后，退出时同步表整表注销 66,898 次只用 1.0 s（第五次测试插件日志；第四次测试 1.2–1.4 s）。插件按每步耗时估算原版这一步要
 30–69 s，但这比原版实测的整段退出最短 26.3 s 还长，估算偏高，这里不用。修复后的整段退出时间没有写进测量报告，这里不列。
@@ -188,7 +226,10 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 | 第 79–82 回合 | 各轮测试（不同插件组合）中同一回合、同一玩家的统计数据（Player_Stats.csv）。不开插件的对照组覆盖第 79–80 回合，之后是插件组之间互相比较；从 80 回合档读档继续，和从 79 回合档一路玩下来也相同 | 逐项相同 |
 | 579 张表、192,297 行 | 第一个条目的数据库索引：两局导出的玩法数据库逐表逐行比较（和而不同全套） | 0 差异 |
 | 每次加载 | Lua 修复先在假地块上和原函数对比，结果不同（例如和而不同改了这个函数）就不替换 | 自检通过 |
-| 约 3,900 万次查找、46 万次插入 | 产出计算（Civ6Perf_Yields）：在游戏外用游戏自己的 GameCore 运行一个 104 座城的存档（清空政策、切换政体两次、一整个 AI 回合），逐次和原版比较；另有 22 项离线测试 | 0 不一致，全部通过 |
+| 约 3,900 万次查找、46 万次插入 | 产出计算（Civ6Perf_Yields）：在游戏外用游戏自己的 GameCore 运行一个 104 座城的存档（清空政策、切换政体两次、一整个 AI 回合），逐次和原版比较；另有 25 项离线测试 | 0 不一致，全部通过 |
+| 15,000 + 41,518 次 | Civ6Perf_Yields 0.2.0 新增的两项：实机抽查，和原版逐次比较（2026-12-27）；离线另把两个存档的全部调用比较了一遍，后期存档过一回合后的完整状态与原版逐字节相同 | 0 不一致 |
+| 1,000 张随机地图、3,000 次 × DX11、DX12 | Civ6Perf_Terrain：离线由游戏自己的代码创建、读取和释放列表，和原版逐字节比较；另在实机的 3 次读档中用测试版和原版比较（DX12，2026-12-27） | 相同 |
+| 60 个图钉、全部区域类型 | 地图钉：在游戏外用游戏自己的 GameCore 原样运行 Detailed Map Tacks，有无本脚本各一遍，比较缓存表、图钉文字和抽样地块的产出、能否放置（读档后、过一回合后、换卡后） | 相同 |
 | 约 5.8 万条加成、每座城六项产出 | 换政策卡和切换政体：在游戏外用游戏自己的 GameCore 把同样的操作（确认、换卡、切换政体、随机更换、换卡后再过一回合）用原版和本模组各执行一遍，每步之后比较 | 相同 |
 | 2,000 组随机更换 | 换政策卡：在游戏自己的 Lua 虚拟机里离线执行原版的完整清单和缩短后的清单，比较最后插着的卡 | 相同 |
 
@@ -213,7 +254,8 @@ Civ6DllMods 已经对人类跳过巨作搜索，所以起点本来就没有这�
 ## English
 
 On the author's late-game save with Harmony in Diversity plus about a hundred Workshop mods: GameCore time of one late-game turn
-**218.0 s -> 33.5 s**, save load **143 s -> 72 s**, and from pressing End Turn to your turn really starting **202 s -> 56 s**; the
+**218.0 s -> 33.5 s**, save load **143 s -> 72 s**, and from pressing End Turn to your turn really starting **202 s -> 56 s**
+(0.5.0, measured again on turns 81 and 82: 43–49 s); the
 player statistics of the same turn and player were identical across the test runs. Every number below states its condition and
 baseline. Repository overview: [README.md](README.md).
 
@@ -283,6 +325,9 @@ down by another 24.3 s (**-42%**). Neither touches great works, so they should w
 | Mod database queries and Workshop item lookup (Civ6Perf_ModQuery, 0.3.0) | Civ6 Performance (Full) | **New** (not done before as far as the author knows) | opening the Mods page: about 1.8 s -> 0.24 s (220+ mods) |
 | Policy changes send only the slots that changed, city banners redrawn once (0.4.0) | both items (Civ6 Performance (Compatible) since 0.4.0) | **New** | city banner redraws 1.5-1.7 s -> about 0.05 s (21 cities) |
 | Yield calculation (Civ6Perf_Yields, 0.4.0) | Civ6 Performance (Full) | **New** | together with the row above: switching government about 41 s -> about 3.6 s |
+| Modifiers for the Detailed Map Tacks mod picked out before its calculation (0.5.0) | both items | **New**; the calculation is still that mod's own code | after loading and at each of your turns: about 10 s -> 0.12–0.19 s |
+| Yields per improved resource type, amenities from entertainment (Civ6Perf_Yields 0.2.0, 0.5.0) | Civ6 Performance (Full) | **New** | the same turn outside the game on one thread: about 31.6 s -> 19.4 s |
+| Plot scan before terrain generation (Civ6Perf_Terrain, 0.5.0) | Civ6 Performance (Full) | **New** | per load or new game: 1.8–2.3 s -> about 1.5 ms |
 
 The plugins need [Civ6DllLoader](https://github.com/sociometry/Civ6DllLoader) 1.5.5; item 1 needs no loader.
 
@@ -298,6 +343,18 @@ End of turn 80 -> activation of turn 81 (PlayerTurnActivated), log timestamps wi
 
 This is longer than the GameCore time because it also includes rendering, UI and the autosave, and it cuts the turns differently
 (the AI of turn 80 plus the human start of turn 81).
+
+**Measured again (0.5.0, 2026-12-27)**: DX12, the same game, full edition 0.4.0 plus the parts new in 0.5.0 (the terrain part
+was only comparing at the time, with no speed-up), with a screen recorder running, once per turn. Turns and conditions differ from the
+table above, so this is for reference only:
+
+| Turn | End Turn until your turn really starts | of which the human turn start |
+|---|---|---|
+| end of turn 81 | 42.9 s | 7.0 s |
+| end of turn 82 (strategic view) | 49.3 s | 7.6 s |
+| earlier, end of turn 80 (versions before 0.4.0, 4 runs) | 58.9–61.8 s | 16.4–18.4 s |
+
+The roughly 10 s gone from the human turn start match what "Map tacks" in section 5 measured.
 
 What the three timings mean:
 
@@ -375,6 +432,35 @@ city and of the player, about 1,516 times for one government change, 97% of its 
 editions), the plugin the third (merged to about 67 times, full edition only). The banner redraw was measured by itself (2026-12-25, turn
 80): 1.5-1.7 s (29-31 times) -> 0.052-0.055 s (once); it is the only number measured with the Compatible edition's part alone.
 
+**Map tacks (both editions since 0.5.0, 2026-12-27)**: the [Detailed Map Tacks](https://steamcommunity.com/sharedfiles/filedetails/?id=2428969051) mod
+computes the yields on the tacks again after loading and at the start of each of your turns; the picture stands still
+during it. The same Harmony in Diversity game, turns 81 and 82, DX12 (`dmt_yieldcalculator` in Profile.csv):
+
+| | before | now |
+|---|---|---|
+| each time your turn starts | 9.8–10.5 s | **0.12 s, 0.17 s** |
+| after loading a save | 9.9 s | **0.15–0.19 s** (3 loads) |
+
+Cause: the mod asks the engine to test the conditions of every one of the 57,634–59,002 modifiers, although only 47 matter for the
+tacks. That engine call takes 0.4–0.7 ms; now a few other queries of under 2 µs each pick out the 47 first, and the mod's own
+code does the calculation. In an early save with few modifiers the difference is small (offline, turn 38: 0.64 s -> 0.40 s).
+
+**The scan before terrain generation (full edition since 0.5.0, plugin Civ6Perf_Terrain, 2026-12-27)**: when a save is
+loaded or a game starts, the engine lists the plots near every small piece of terrain and scans the whole map for each piece.
+A 106×66 map, DX12, three loads:
+
+| | before | now |
+|---|---|---|
+| listing the plots nearby | 1.8–2.3 s | **about 1.5 ms** |
+
+In all three a test build was compared with the original item by item: identical. This is one small step of a load; the other
+steps of terrain generation are unchanged, and small maps gain less.
+
+**Yields per improved resource type, amenities from entertainment (full edition since 0.5.0, Civ6Perf_Yields 0.2.0)**: the
+same turn 80 run in the game's own GameCore outside the game on one thread: about 31.6 s -> 19.4 s. In the game most of this work
+runs in parallel, so the gain is smaller; it was not measured separately. The first part only matters with a bonus that gives
+yields per improved resource type.
+
 **Quitting to the main menu**: before the fix the whole quit (HandleGameStateSwap in Profile.csv) took 44.5 s the first time and
 26.3–29.5 s on later quits in the same session. After the fix, unregistering the whole sync table at quit (66,898 entries) took 1.0 s
 (test 5 plugin log; 1.2–1.4 s in test 4). The plugin's per-step estimate for the vanilla version of that step is 30–69 s, but that is
@@ -414,7 +500,10 @@ This is what the author checked, not a guarantee.
 | turns 79–82 | player statistics (Player_Stats.csv) of the same turn and player across the test runs (different plugin sets). The control run without plugins covers turns 79–80; later turns compare plugin runs with each other; continuing from the turn-80 save matched playing on from the turn-79 save | identical |
 | 579 tables, 192,297 rows | item 1 database indexes: exported gameplay databases of two games compared table by table, row by row (full Harmony in Diversity) | 0 differences |
 | every load | the Lua fix first runs the original and the replacement on a fake plot and does not replace anything if they differ (e.g. Harmony in Diversity changed the function) | self-test passed |
-| about 39 million look-ups, 460,000 insertions | yield calculation (Civ6Perf_Yields): the game's own GameCore run outside the game on a save with 104 cities (all policies removed, two government changes, one whole AI turn), compared with the original call by call; plus 22 offline tests | 0 mismatches, all passed |
+| about 39 million look-ups, 460,000 insertions | yield calculation (Civ6Perf_Yields): the game's own GameCore run outside the game on a save with 104 cities (all policies removed, two government changes, one whole AI turn), compared with the original call by call; plus 25 offline tests | 0 mismatches, all passed |
+| 15,000 + 41,518 calls | the two parts new in Civ6Perf_Yields 0.2.0: spot check in game, compared with the original call by call (2026-12-27); offline every call on two saves was compared too, and the complete state of the late-game save after one more turn is byte-identical to the original | 0 mismatches |
+| 1,000 random maps, 3,000 calls × DX11, DX12 | Civ6Perf_Terrain: offline, the game's own code created, read and freed the lists, compared with the original byte by byte; also a test build compared with the original during 3 save loads in game (DX12, 2026-12-27) | identical |
+| 60 tacks, every district type | map tacks: the unchanged Detailed Map Tacks code run in the game's own GameCore outside the game with and without this script; cache tables, tack text, and yields and placement on sampled plots compared (after loading, after one more turn, after a card change) | the same |
 | about 58,000 modifiers, six yields of every city | policy cards and government: the same actions (confirming, swapping, changing the government, random changes, one more turn after a change) run in the game's own GameCore outside the game with the original and with this mod, compared after every step | the same |
 | 2,000 random changes | policy cards: the original full list and the shortened list executed offline in the game's own Lua VM, final cards compared | the same |
 

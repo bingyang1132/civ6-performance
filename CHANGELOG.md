@@ -2,10 +2,19 @@
 
 两个条目共用这个仓库。实测数字和条件见 [REPORT.md](REPORT.md)。 / Both items share this repository. Measurements and conditions: [REPORT.md](REPORT.md).
 
-## 未发布 / Unreleased
+## 完整版 / Full 0.5.0、兼容版 / Compatible 0.5.0（2026-12-27）
 
-- **两个版本可以同时启用了**：去掉了两个 modinfo 互相的 `<Blocks>` 声明。两个都启用时，完整版跳过和兼容版重复的 Lua/SQL，只加载自己的插件，效果和只用完整版相同（2026-12-25 的实机日志确认）。只需要一个，优先用完整版。创意工坊会随下一次更新一起更新。
-- **Both editions can now be enabled together**: the `<Blocks>` declarations are gone from both modinfo files. With both enabled, the full edition skips the Lua/SQL it shares with the Compatible edition and loads only its own plugins, with the same effect as the full edition alone (confirmed in an in-game log, 2026-12-25). You only need one; prefer the Full edition. The Workshop items will get this with the next update.
+- **两个版本都有**：装有地图钉模组 [Detailed Map Tacks](https://steamcommunity.com/sharedfiles/filedetails/?id=2428969051) 时，读档后和每次轮到玩家时不再长时间卡住（`ToolTipLoader_Civ6PerfMapTacks.lua`）。先从全部加成里挑出它需要的那几十条，再由它自己的代码计算，图钉显示的产出不变。第 81、82 回合的和而不同存档：每次轮到玩家时约 10 s → 0.12–0.17 s，读档后约 10 s → 0.15–0.19 s。没有装它时不起作用；它更新后如果工作方式变了，会自动按它原来的方式运行。
+- **完整版**：`Civ6Perf_Yields.dll` 更新到 0.2.0，新增两项，**计算结果和原版相同**，可以在 ini 里分别关掉：统计城市改良了几种资源时，城市的地块只走一遍，不再为每种资源各走一遍；计算娱乐带来的宜居度时，先看城市有没有那座建筑，再查建筑资料。在游戏外用游戏自己的 GameCore 跑同一回合，单线程约 31.6 s → 19.4 s；游戏里这些计算大多并行，省得少一些，没有单独测过。第一项只在有“按改良资源种类给产出”的加成时才有用。
+- **完整版**：新增全局插件 `Civ6Perf_Terrain.dll` 0.1.0（和 `Civ6Perf_Terrain.ini`）。读档和开局生成地形前，引擎为每一小块地形把全图地块扫描一遍；现在只看附近的地块，选出的地块和顺序不变。巨大地图上约 2 s → 约 2 ms。源码、测试和可复现的构建脚本在 [full/Terrain/](full/Terrain)。
+- **两个版本可以同时启用了**：去掉了两个 modinfo 互相的 `<Blocks>` 声明。两个都启用时，完整版跳过和兼容版重复的 Lua/SQL，只加载自己的插件，效果和只用完整版相同（2026-12-25 的实机日志确认）。只需要一个，优先用完整版。
+- 其余插件和加载器文件与 0.4.0 相同。联机没有测试过。更新后请完全退出游戏再启动。
+
+- **Both editions**: with the [Detailed Map Tacks](https://steamcommunity.com/sharedfiles/filedetails/?id=2428969051) mod, no more long freeze after loading a save and at the start of each of your turns (`ToolTipLoader_Civ6PerfMapTacks.lua`). The few dozen modifiers that mod needs are picked out of all of them first, then its own code runs on those; the yields on the tacks stay the same. Harmony in Diversity save, turns 81 and 82: about 10 s -> 0.12-0.17 s at each turn start, about 10 s -> 0.15-0.19 s after loading. Does nothing without that mod; if an update changes how it works, it runs the way its author wrote it.
+- **Full edition**: `Civ6Perf_Yields.dll` is now 0.2.0 with two more parts, **same computed results as in the original game**, each with its own switch in the ini: to count how many resource types a city has improved, the city's plots are walked once instead of once per resource type; for amenities from entertainment, the city is asked whether it has a building before the building's data is looked up. The same turn run in the game's own GameCore outside the game, on one thread: about 31.6 s -> 19.4 s. In the game most of this work runs in parallel, so the gain is smaller; it was not measured separately. The first part only matters with a bonus that gives yields per improved resource type.
+- **Full edition**: new Global plugin `Civ6Perf_Terrain.dll` 0.1.0 (with `Civ6Perf_Terrain.ini`). Before terrain is generated for a loaded save or a new game, the engine scanned every plot of the map for every small piece of terrain; now only the plots nearby are looked at, with the same plots in the same order. About 2 s -> about 2 ms on a huge map. Source, tests and a reproducible build script: [full/Terrain/](full/Terrain).
+- **Both editions can now be enabled together**: the `<Blocks>` declarations are gone from both modinfo files. With both enabled, the full edition skips the Lua/SQL it shares with the Compatible edition and loads only its own plugins, with the same effect as the full edition alone (confirmed in an in-game log, 2026-12-25). You only need one; prefer the Full edition.
+- The other plugins and the loader files are the same as in 0.4.0. Multiplayer is untested. After updating, quit the game completely and restart.
 
 ## 完整版 / Full 0.4.0、兼容版 / Compatible 0.4.0（2026-12-26）
 

@@ -23,6 +23,9 @@
 //    therefore a city or player already copied is not copied again. Firaxis does the same for the player parts with
 //    BeginBlock/EndBlock (0xd559f80d) around a policy confirmation, but not for cities and not for the government switch.
 //
+// 4. FastResourceYields and 5. FastEntertainmentAmenities (default on), see the functions below: two sums that the AI's city
+//    analysis asks for hundreds of thousands of times per turn. Same integers as the original, no memory written, nothing kept.
+//
 // Every address is checked before anything is hooked. Anything unexpected -> that feature is not installed and the reason
 // is logged (fail closed). If another plugin already holds an address, the feature yields to it.
 #ifndef CIV6_PLUGIN_GAMECORE
@@ -32,10 +35,11 @@
 #include "YieldsTargets.h"
 #include "YieldsCore.h"
 #include <algorithm>
+#include <initializer_list>
 #include <type_traits>
 
 static const char* const kPlugin = "Civ6Perf_Yields";
-static const char* const kVersion = "0.1.0";
+static const char* const kVersion = "0.2.0";
 
 // ---- game types ----
 struct Step { uint64_t q[yld::kStepSize / 8]; };                       // the element as bytes
@@ -80,8 +84,8 @@ static void Say(const char* fmt, ...) {
 static void WriteTurnRow(int turn, const long long (&v)[yld::kCtrCount]) {
     using namespace yld;
     g_log.Line("turn=%d step_calls=%lld step_moved=%lld step_verified=%lld step_mismatch=%lld fuc_calls=%lld fuc_verified=%lld"
-               " fuc_mismatch=%lld", turn, v[kStepCalls], v[kStepMoved], v[kStepVerified], v[kStepMismatch], v[kFucCalls],
-               v[kFucVerified], v[kFucMismatch]);
+               " fuc_mismatch=%lld res_calls=%lld res_verified=%lld res_mismatch=%lld ame_calls=%lld ame_verified=%lld ame_mismatch=%lld", turn, v[kStepCalls], v[kStepMoved], v[kStepVerified], v[kStepMismatch], v[kFucCalls],
+               v[kFucVerified], v[kFucMismatch], v[kResCalls], v[kResVerified], v[kResMismatch], v[kAmeCalls], v[kAmeVerified], v[kAmeMismatch]);
 }
 static int CurrentTurn() {
     if (!g_ppCurrentGame) return -1;
@@ -210,6 +214,169 @@ static void* __fastcall Detour_FindUpdateChangeCounted(void* self, int building,
     return r;
 }
 
+// ---- calls into the game (FastResourceYields, FastEntertainmentAmenities) ----
+// The entry addresses are written in OnLoad before anything is hooked and never change afterwards. Nothing else is kept between
+// calls: no list, no pointer to a definition, city or player. So worker threads can run both functions at the same time, and a
+// new game, another save or another set of mods cannot leave anything stale behind.
+static void* g_fn[yld::kPrologueCount];
+template <class R, class... A> static inline R Game(yld::PrologueId id, A... a) { return reinterpret_cast<R(__fastcall*)(A...)>(g_fn[id])(a...); }
+template <class T> static inline T Mem(const void* p, size_t off) { return *reinterpret_cast<const T*>(static_cast<const char*>(p) + off); }
+template <class R, class... A> static inline R Virtual(void* object, size_t slot, A... a) {
+    return reinterpret_cast<R(__fastcall*)(void*, A...)>(Mem<void*>(Mem<void*>(object, 0), slot))(object, a...);
+}
+struct Defs { char** begin; char** end; };             // DefinitionCollection: vector of definition pointers
+
+// ---- FastResourceYields ----
+// City::Resources::GetCalculatedYieldByNumberOfResources (0x14c5f0): amount[yield] * number of resource types the city has
+// improved. The original asks CountLocalResourceTypes(type, true) for every resource definition, and each of those calls walks all
+// plots around the city. Here the plots are walked once and the types noted; then the definitions are counted. A plot counts under
+// the same four conditions (0x14c340..0x14c3be): worked by this city, resource visible to the owner, improved, not pillaged. The
+// game functions called only read. Resource numbers outside the bit set (never seen) go to the original.
+typedef int(__fastcall* FnResourceYield)(void* resources, int yield);
+static FnResourceYield g_origResYield = nullptr;
+static bool g_resHooked = false;
+static volatile LONG64 g_resVerifyLeft = 0;
+static int ResourceYieldFast(void* self, int yield) {
+    using namespace yld;
+    if (yield == -1) return 0;
+    const int each = yield >= 0 && yield < Mem<int>(self, kOffResYieldCount) ? Mem<const int*>(self, kOffResYields)[yield] : Mem<int>(self, kOffResYieldDefault);
+    if (each <= 0) return 0;
+    char* const city = Mem<char*>(self, 0);
+    const char* const player = Game<const char*>(kP_EditPlayer, Mem<int>(city, kOffCityOwner));
+    const int plots = Game<int>(kP_PlotsFromRadius, 2) + 0x12;
+    void* cityPlots = nullptr;
+    const int types = 1024;
+    uint64_t seen[types / 64] = {};
+    for (int i = 0; i < plots; ++i) {
+        const char* const plot = Game<const char*>(kP_PlotFromIndex, city, i);
+        if (!plot) continue;
+        const int r = Mem<int16_t>(plot, kOffPlotResource);
+        if (r == -1 || Mem<int16_t>(plot, kOffPlotImprovement) == -1 || (Mem<uint8_t>(plot, kOffPlotFlags) & 1)) continue;
+        if (static_cast<unsigned>(r) >= types) return g_origResYield(self, yield);
+        if (seen[r >> 6] >> (r & 63) & 1) continue;
+        if (!cityPlots) cityPlots = Game<void*>(kP_CityPlots, Game<void*>(kP_EditMap));
+        const int xy[2] = { Mem<int16_t>(plot, kOffPlotX), Mem<int16_t>(plot, kOffPlotY) };
+        const char* const worker = Game<const char*>(kP_WorkingCity, cityPlots, &xy[0]);
+        if (!worker || Mem<int>(worker, kOffCityId) != Mem<int>(city, kOffCityId)) continue;
+        if (Game<int>(kP_VisibleResource, Mem<void*>(player, kOffPlayerResources), r) == r) seen[r >> 6] |= 1ull << (r & 63);
+    }
+    const Defs* const defs = Game<const Defs*>(kP_ResourceDefs);
+    unsigned count = 0;
+    for (char** d = defs->begin; d != defs->end; ++d) {
+        const unsigned t = Mem<unsigned>(*d, kOffDefIndex);
+        if (t < types && (seen[t >> 6] >> (t & 63) & 1)) ++count;
+    }
+    return static_cast<int>(count * static_cast<unsigned>(each));
+}
+
+// ---- FastEntertainmentAmenities ----
+// City::Growth::GetAmenitiesFromEntertainment (0x1239a0): amenities from the city's buildings, from buildings of the owner's cities
+// in range, from districts and from the current project. The original looks up the Building_XP2 row of every building of the game by
+// hash, before it asks whether the city has the building. Here a building without range is looked up only if the city has it; the
+// others give nothing. Same loop, same order, same integer sums; every game function called only reads.
+typedef int(__fastcall* FnAmenities)(void* growth);
+static FnAmenities g_origAmenities = nullptr;
+static bool g_ameHooked = false;
+static volatile LONG64 g_ameVerifyLeft = 0;
+static inline bool WorkingBuilding(char* city, int building) {
+    using namespace yld;
+    return Game<bool>(kP_HasBuilding, city + kOffCityBuildings, building) && !Game<bool>(kP_BuildingPillaged, city + kOffCityBuildings, building);
+}
+static int AmenitiesFast(void* self) {
+    using namespace yld;
+    char* const city = Mem<char*>(self, 0);
+    const char* const player = Game<const char*>(kP_EditPlayer, Mem<int>(city, kOffCityOwner));
+    const Defs* const defs = Game<const Defs*>(kP_BuildingDefs);
+    void* const xp2Defs = Game<void*>(kP_BuildingXP2Defs);
+    int sum = 0;
+    const int n = static_cast<int>(defs->end - defs->begin);
+    for (int b = 0; b < n; ++b) {
+        const char* const def = defs->begin[b];
+        const int range = Mem<int>(def, kOffBuildingRange);
+        if (range <= 0 && !WorkingBuilding(city, b)) continue;
+        const int base = Mem<int>(def, kOffBuildingEnt);
+        const char* const xp2 = Game<const char*>(kP_DefFind, xp2Defs, Mem<unsigned>(def, kOffDefHash));
+        const int powered = xp2 ? Mem<int>(xp2, kOffBuildingXp2Ent) : 0;
+        if (base <= 0 && powered <= 0) continue;
+        if (range <= 0) {
+            sum += base;
+            if (Game<bool>(kP_FullyPowered, city + kOffCityPower)) sum += powered;
+            continue;
+        }
+        int best = 0;                                  // of all buildings of this type in range only the best counts
+        for (void* const* node = Mem<void* const*>(Mem<void*>(player, kOffPlayerBuildingMap), kOffPlayerCityList); node; node = static_cast<void* const*>(node[2])) {
+            char* const other = static_cast<char*>(node[0]);
+            if (!WorkingBuilding(other, b)) continue;
+            const int index = Game<int>(kP_BuildingLocation, other + kOffCityBuildings, b);
+            char* const plot = Virtual<char*>(Game<void*>(kP_EditMap), kVtMapPlotByIndex, index);
+            const char* const owner = Virtual<const char*>(plot, kVtPlotOwner);
+            const struct { int16_t player, type; int32_t id; } key = { static_cast<int16_t>(Mem<int8_t>(owner, 0x1c)), 3, Mem<int32_t>(owner, 0x10) };
+            const char* const district = Game<const char*>(kP_DistrictById, &key);
+            const int distance = Game<int>(kP_PlotDistance, Game<void*>(kP_EditMap), static_cast<int>(Mem<int16_t>(plot, kOffPlotX)),
+                                           static_cast<int>(Mem<int16_t>(plot, kOffPlotY)), Mem<int>(city, kOffCityX), Mem<int>(city, kOffCityY));
+            if (distance > range + (district ? Mem<int>(district, kOffDistrictRangeBonus) : 0)) continue;
+            int value = base;
+            if (Game<bool>(kP_FullyPowered, other + kOffCityPower)) value += powered;
+            if (district) value += Mem<int>(district, kOffDistrictRegionalEnt);
+            if (value > best) best = value;
+        }
+        sum += best;
+    }
+    const Defs* const districts = Game<const Defs*>(kP_DistrictDefs);
+    char* const own = city + kOffCityDistricts;
+    for (char** d = districts->begin; d != districts->end; ++d) {
+        const int type = Mem<int>(*d, kOffDefIndex);
+        if (!Game<bool>(kP_HasDistrict, own, type, true, false) || Game<bool>(kP_DistrictsPillaged, own, type)) continue;
+        sum += Mem<int>(Game<const char*>(kP_CityDistrict, own, type, false), kOffDistrictEnt);
+        const int fromDef = Mem<int>(*d, kOffDistrictEntDef);
+        if (fromDef > 0) sum += fromDef;
+    }
+    const int project = Game<int>(kP_CurrentProject, city + kOffCityQueue);
+    if (project != -1) {
+        const Defs* const projects = Game<const Defs*>(kP_ProjectDefs);
+        if (static_cast<unsigned>(project) < static_cast<size_t>(projects->end - projects->begin)) {
+            const char* const def = projects->begin[static_cast<unsigned>(project)];
+            if (def && Mem<uint8_t>(def, kOffProjectEntActive)) sum += Mem<int>(def, kOffProjectEnt);
+        }
+    }
+    return sum;
+}
+
+static int __fastcall Detour_ResourceYield(void* self, int yield) { return ResourceYieldFast(self, yield); }
+static int __fastcall Detour_Amenities(void* self) { return AmenitiesFast(self); }
+static int __fastcall Detour_ResourceYieldCounted(void* self, int yield) {
+    using namespace yld;
+    g_stats.Touch(CurrentTurn());
+    g_stats.Count(kResCalls, 1);
+    const int r = ResourceYieldFast(self, yield);
+    if (g_resVerifyLeft > 0 && InterlockedDecrement64(&g_resVerifyLeft) >= 0) {
+        const int o = g_origResYield(self, yield);
+        g_stats.Count(kResVerified, 1);
+        if (o != r) {
+            g_stats.Count(kResMismatch, 1);
+            if (InterlockedIncrement(&g_mismatchLogged) <= kMaxMismatchLines)
+                g_log.Line("VerifyResourceYields MISMATCH: resources=%p yield=%d fast=%d original=%d", self, yield, r, o);
+        }
+    }
+    return r;
+}
+static int __fastcall Detour_AmenitiesCounted(void* self) {
+    using namespace yld;
+    g_stats.Touch(CurrentTurn());
+    g_stats.Count(kAmeCalls, 1);
+    const int r = AmenitiesFast(self);
+    if (g_ameVerifyLeft > 0 && InterlockedDecrement64(&g_ameVerifyLeft) >= 0) {
+        const int o = g_origAmenities(self);
+        g_stats.Count(kAmeVerified, 1);
+        if (o != r) {
+            g_stats.Count(kAmeMismatch, 1);
+            if (InterlockedIncrement(&g_mismatchLogged) <= kMaxMismatchLines)
+                g_log.Line("VerifyEntertainmentAmenities MISMATCH: growth=%p fast=%d original=%d", self, r, o);
+        }
+    }
+    return r;
+}
+
 // ---- MergeYieldEvents ----
 struct MergeEvent { uint64_t city; int32_t yield; };                   // city: ComponentID {owner, type, id}, passed by address
 typedef int(__fastcall* FnSendYield)(uint64_t event, const uint64_t* city, int yield);
@@ -321,6 +488,15 @@ static bool RelOk(const char* id) {
     }
     return Fail(id);
 }
+// Checks each entry and notes its address for Game<>(). An entry hooked by another plugin is called through that hook, as the original does.
+static bool ResolveCalls(std::initializer_list<yld::PrologueId> ids) {
+    bool ok = true;
+    for (yld::PrologueId i : ids) {
+        ok = ProOk(i) && ok;
+        g_fn[i] = Raw(yld::kPrologues[i].rva);
+    }
+    return ok;
+}
 // The String of the loaded Localization DLL is the one whose layout was verified.
 static bool LocalizationOk() {
     const HMODULE m = GetModuleHandleW(L"Localization_FinalRelease.dll");
@@ -414,38 +590,47 @@ extern "C" __declspec(dllexport) int OnLoad(HookContext* ctx) {
     g_origCacheDispatch = nullptr;
     g_origExecute = g_origSetGovernment = nullptr;
     for (FnCacheHandler& h : g_origHandler) h = nullptr;
+    g_origResYield = nullptr;
+    g_origAmenities = nullptr;
+    g_resHooked = g_ameHooked = false;
+    for (void*& f : g_fn) f = nullptr;
     g_mismatchLogged = 0;
     g_log.Open(g_logPathOverride.empty() ? LogPath() : g_logPathOverride);
     g_stats.Init(&WriteTurnRow);
     g_cfg = yld::LoadConfig(g_iniPathOverride.empty() ? PluginDir() + L"\\Civ6Perf_Yields.ini" : g_iniPathOverride);
     g_stepVerifyLeft = g_cfg.verifyStepInsert;
     g_fucVerifyLeft = g_cfg.verifyFindUpdateChange;
+    g_resVerifyLeft = g_cfg.verifyResourceYields;
+    g_ameVerifyLeft = g_cfg.verifyEntertainmentAmenities;
     g_log.Line("==== %s %s loaded ====", kPlugin, kVersion);
     Say("config: %s; FastStepInsert=%d VerifyStepInsert=%lld FastFindUpdateChange=%d VerifyFindUpdateChange=%lld MergeYieldEvents=%d LogMerge=%d LogCounts=%d",
         g_cfg.fileFound ? "ini read" : "no ini, defaults", g_cfg.fastStepInsert ? 1 : 0, g_cfg.verifyStepInsert,
         g_cfg.fastFindUpdateChange ? 1 : 0, g_cfg.verifyFindUpdateChange,
         g_cfg.mergeYieldEvents ? 1 : 0, g_cfg.logMerge ? 1 : 0, g_cfg.logCounts ? 1 : 0);
+    Say("config: FastResourceYields=%d VerifyResourceYields=%lld FastEntertainmentAmenities=%d VerifyEntertainmentAmenities=%lld",
+        g_cfg.fastResourceYields ? 1 : 0, g_cfg.verifyResourceYields, g_cfg.fastEntertainmentAmenities ? 1 : 0, g_cfg.verifyEntertainmentAmenities);
     for (const std::string& w : g_cfg.warnings) Say("ini: %s", w.c_str());
 
     if (!g_api->IsImageLoaded(kHookImageGameCoreXP2)) {
         Say("GameCore XP2 (Gathering Storm) is not the loaded ruleset - plugin inactive / 当前规则集不是风云变幻，插件不工作");
         return 0;
     }
-    if (!g_cfg.fastStepInsert && !g_cfg.fastFindUpdateChange && !g_cfg.mergeYieldEvents) {
+    if (!g_cfg.fastStepInsert && !g_cfg.fastFindUpdateChange && !g_cfg.mergeYieldEvents && !g_cfg.fastResourceYields && !g_cfg.fastEntertainmentAmenities) {
         Say("all options are off in the ini - nothing hooked / 所有选项都已关闭，未挂钩");
         return 1;
     }
     using namespace yld;
     // Turn number, only for the log.
     g_failed.clear();
-    if (g_cfg.logCounts || g_cfg.logMerge || g_cfg.verifyStepInsert || g_cfg.verifyFindUpdateChange) {
+    if (g_cfg.logCounts || g_cfg.logMerge || g_cfg.verifyStepInsert || g_cfg.verifyFindUpdateChange || g_cfg.verifyResourceYields ||
+        g_cfg.verifyEntertainmentAmenities) {
         if (ProOk(kP_EndTurn) && SiteOk("EndTurnGame") && RelOk("EndTurnGame") && SiteOk("EndTurnTurn"))
             g_ppCurrentGame = reinterpret_cast<void* const volatile*>(Raw(kRvaCurrentGame));
         else
             Say("turn number not confirmed from code - counts are written at unload with turn=-1 / 回合号未确认");
     }
 
-    std::string stepState = "off", fucState = "off", mergeState = "off";
+    std::string stepState = "off", fucState = "off", mergeState = "off", resState = "off", ameState = "off";
     if (g_cfg.fastStepInsert) {
         g_failed.clear();
         const bool counted = g_cfg.logCounts || g_cfg.verifyStepInsert > 0;
@@ -470,13 +655,30 @@ extern "C" __declspec(dllexport) int OnLoad(HookContext* ctx) {
                            reinterpret_cast<void*>(counted ? &Detour_FindUpdateChangeCounted : &Detour_FindUpdateChange),
                            reinterpret_cast<void**>(&g_origFuc), &g_fucHooked, g_cfg.verifyFindUpdateChange);
     }
+    if (g_cfg.fastResourceYields) {
+        g_failed.clear();
+        const bool counted = g_cfg.logCounts || g_cfg.verifyResourceYields > 0;
+        const bool ok = SiteOk("CountBody") && SiteOk("ResourceYieldBody") && ResolveCalls({ kP_ResourceYield, kP_EditPlayer, kP_EditMap, kP_PlotsFromRadius,
+                            kP_PlotFromIndex, kP_CityPlots, kP_WorkingCity, kP_VisibleResource, kP_ResourceDefs });
+        resState = Install("FastResourceYields", ok, kP_ResourceYield, reinterpret_cast<void*>(counted ? &Detour_ResourceYieldCounted : &Detour_ResourceYield),
+                           reinterpret_cast<void**>(&g_origResYield), &g_resHooked, g_cfg.verifyResourceYields);
+    }
+    if (g_cfg.fastEntertainmentAmenities) {
+        g_failed.clear();
+        const bool counted = g_cfg.logCounts || g_cfg.verifyEntertainmentAmenities > 0;
+        const bool ok = SiteOk("AmenitiesBody") && ResolveCalls({ kP_Amenities, kP_EditPlayer, kP_EditMap, kP_BuildingDefs, kP_BuildingXP2Defs, kP_DefFind, kP_HasBuilding,
+                            kP_BuildingPillaged, kP_BuildingLocation, kP_FullyPowered, kP_DistrictById, kP_PlotDistance, kP_DistrictDefs, kP_HasDistrict,
+                            kP_DistrictsPillaged, kP_CityDistrict, kP_CurrentProject, kP_ProjectDefs });
+        ameState = Install("FastEntertainmentAmenities", ok, kP_Amenities, reinterpret_cast<void*>(counted ? &Detour_AmenitiesCounted : &Detour_Amenities),
+                           reinterpret_cast<void**>(&g_origAmenities), &g_ameHooked, g_cfg.verifyEntertainmentAmenities);
+    }
     if (g_cfg.mergeYieldEvents) {
         g_failed.clear();
         mergeState = InstallMerge();
     }
-    Say("loaded %s: FastStepInsert=%s, FastFindUpdateChange=%s, MergeYieldEvents=%s; log: Logs\\Civ6Perf_Yields.log", kVersion,
-        stepState.c_str(), fucState.c_str(), mergeState.c_str());
-    return (g_stepHooked || g_fucHooked || g_origSendYield) ? 1 : 0;
+    Say("loaded %s: FastStepInsert=%s, FastFindUpdateChange=%s, MergeYieldEvents=%s, FastResourceYields=%s, FastEntertainmentAmenities=%s; log: Logs\\Civ6Perf_Yields.log", kVersion,
+        stepState.c_str(), fucState.c_str(), mergeState.c_str(), resState.c_str(), ameState.c_str());
+    return (g_stepHooked || g_fucHooked || g_resHooked || g_ameHooked || g_origSendYield) ? 1 : 0;
 }
 
 extern "C" __declspec(dllexport) void OnUnload() {
@@ -489,6 +691,10 @@ extern "C" __declspec(dllexport) void OnUnload() {
     if (g_cfg.verifyFindUpdateChange && g_fucHooked)
         Say("VerifyFindUpdateChange: %lld call(s) compared with the original, %lld mismatch(es) / 校验 %lld 次，不一致 %lld 次",
             g_stats.Total(kFucVerified), g_stats.Total(kFucMismatch), g_stats.Total(kFucVerified), g_stats.Total(kFucMismatch));
+    const struct { const char* name; bool on; Ctr done, bad; } extra[] = { { "VerifyResourceYields", g_cfg.verifyResourceYields && g_resHooked, kResVerified, kResMismatch },
+                                                                             { "VerifyEntertainmentAmenities", g_cfg.verifyEntertainmentAmenities && g_ameHooked, kAmeVerified, kAmeMismatch } };
+    for (const auto& e : extra)
+        if (e.on) Say("%s: %lld call(s) compared with the original, %lld mismatch(es) / 校验 %lld 次，不一致 %lld 次", e.name, g_stats.Total(e.done), g_stats.Total(e.bad), g_stats.Total(e.done), g_stats.Total(e.bad));
     g_log.Line("unloaded");
 }
 
