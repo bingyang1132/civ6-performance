@@ -100,6 +100,8 @@
 
 另一个插件已经挂在同一地址时，对应的那一项让出并写日志。
 
+**暂不支持 Linux / SteamOS（Steam Deck）。** 附带的加载器在 Proton 下可能导致游戏启动时崩溃，已反馈给加载器作者，请改用兼容版。Linux / SteamOS 下已经装过加载器的，还要删掉游戏 `Base\Binaries\Win64Steam` 文件夹里的 `winmm.dll`。
+
 **两个条目只需要一个，优先用完整版；两个可以同时启用。** 如果遇到兼容性问题（例如崩溃，或导致其他模组失效），停用完整版，只用兼容版。
 完整版的 Lua/SQL 组件带 `criteria="Civ6PerformanceFull_CompatibleEditionNotInUse"`（`<ModInUse inverse="1">7598d7cd-22e8-4756-9794-d38aee9c9743</ModInUse>`），兼容版正在使用时这些组件不执行，
 由兼容版的同一份文件生效，插件照常加载。2026-12-25 的实机日志确认了这一点（两个版本都是 0.4.0）。两个都用时请保持版本一致。
@@ -236,6 +238,9 @@ Compatible edition's Lua/SQL. The inis of Civ6Perf_GameCore and Civ6Perf_SyncFix
     original item by item, identical all three times. DX11 was tested offline only.
 
 If another plugin already hooks the same address, that part steps back and logs it.
+
+**Linux / SteamOS (Steam Deck) is not supported yet.** Under Proton the included loader may crash the game at startup (reported to its author).
+Use the Compatible edition; if the loader is already installed on Linux / SteamOS, also delete `winmm.dll` in the game's `Base\Binaries\Win64Steam` folder.
 
 **You only need one of the two items; prefer the Full edition. Both can be enabled together.** If the Full edition causes
 compatibility problems (for example a crash, or another mod stops working), disable it and use the Compatible edition alone.
