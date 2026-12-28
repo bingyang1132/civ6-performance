@@ -2,6 +2,11 @@
 
 两个条目共用这个仓库。实测数字和条件见 [REPORT.md](REPORT.md)。 / Both items share this repository. Measurements and conditions: [REPORT.md](REPORT.md).
 
+## 未发布 / Unreleased
+
+- **两个版本可以同时启用了**：去掉了两个 modinfo 互相的 `<Blocks>` 声明。两个都启用时，完整版跳过和兼容版重复的 Lua/SQL，只加载自己的插件，效果和只用完整版相同（2026-12-25 的实机日志确认）。只需要一个，优先用完整版。创意工坊会随下一次更新一起更新。
+- **Both editions can now be enabled together**: the `<Blocks>` declarations are gone from both modinfo files. With both enabled, the full edition skips the Lua/SQL it shares with the Compatible edition and loads only its own plugins, with the same effect as the full edition alone (confirmed in an in-game log, 2026-12-25). You only need one; prefer the Full edition. The Workshop items will get this with the next update.
+
 ## 完整版 / Full 0.4.0、兼容版 / Compatible 0.4.0（2026-12-26）
 
 - **完整版**：后期换政策卡、切换政体不再卡住，**计算结果和原版相同**。第 81 回合、21 座城的和而不同存档，从点确认到产出更新：换 1 张政策卡约 47 s → 约 0.3 s；切换政体约 41 s → 约 3.6 s，画面不卡；切换政体后插满空槽约 16 s → 约 1.4 s。条件见 [REPORT.md](REPORT.md) 第 5 节。

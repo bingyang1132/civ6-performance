@@ -4,7 +4,7 @@
 
 ## 中文
 
-这个仓库是文明6性能优化mod的源码。从 0.2.0 起分成两个创意工坊条目，**二选一**。MIT 许可（完整版随附的 Civ6DllLoader
+这个仓库是文明6性能优化mod的源码。从 0.2.0 起分成两个创意工坊条目，**只需要一个**，也可以同时启用。MIT 许可（完整版随附的 Civ6DllLoader
 文件除外，见下）：
 
 | 条目 | 版本 | 需要 | 作用 |
@@ -36,9 +36,8 @@
 除打开读档页（2026-12-21）、模组页两行（2026-12-22）和政策卡、政体三行（2026-12-26）外，“完整版另有”和“完整版合计”是 0.1.x 版自己的插件（Civ6Perf_GameCore、Civ6Perf_SyncFix）的实测。
 完整版 0.4.0 随附的这两个插件和 0.1.1 逐字节相同。
 
-**两个条目只启用一个，不要同时启用两个**。优先用完整版；如果遇到兼容性问题（例如崩溃，或导致其他模组失效），改用兼容版。
-**以前两个都订阅的玩家**：更新后完整版已经
-包含兼容版的内容，停用（或退订）兼容版即可；想继续用兼容版的，停用完整版。全部实测数字、条件和基线，以及哪些修复是前人做过的、
+**两个条目只需要一个，优先用完整版**；如果遇到兼容性问题（例如崩溃，或导致其他模组失效），停用完整版，只用兼容版。
+**两个都启用也可以**：完整版会跳过和兼容版重复的部分，只加载自己的插件，效果和只用完整版相同。两个都用时请保持版本一致。全部实测数字、条件和基线，以及哪些修复是前人做过的、
 哪些是新的，见 [实测报告 REPORT.md](REPORT.md)。
 
 - 文明6性能优化（兼容版）：创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3856548311>
@@ -146,7 +145,7 @@
 - 换政策卡的部分不替换任何界面文件，而是由游戏自己的 `CityBannerManager` 和 `ToolTipHelper` 按文件名前缀载入，所以和替换政府界面的模组（包括和而不同）
   可以同时使用。
 - Lua 修复的加载顺序是 300010，在和而不同的游戏脚本之后。
-- 不要和完整版同时启用（完整版带着同样的文件，两个只启用一个，见上）。
+- 可以和完整版同时启用（完整版带着同样的文件，会自动跳过，见上）。
 
 #### 多人游戏与卸载
 
@@ -286,11 +285,10 @@
    `Civ6PerformancePlugins-0.4.0.zip`，把 `Civ6PerformancePlugins` 文件夹解压到 `文档\My Games\Sid Meier's Civilization VI\Mods\`，再启用。解压后应是 `Mods\Civ6PerformancePlugins\Civ6PerformancePlugins.modinfo`。如果多了一层文件夹（例如 `Mods\Civ6PerformancePlugins-版本号\Civ6PerformancePlugins\`），加载器找不到插件：模组能启用，但不生效。
 2. 开一局。还没装加载器时会自动装好并提示重启，重启一次即可（自动安装没成功时按本节开头的排查清单处理）。
 3. 已经装过加载器的：**完全退出游戏再启动**（启用模组后要重启一次游戏才生效）。
-4. 停用兼容版（两个只启用一个，不要同时启用）。
 
 #### 兼容性、多人游戏、卸载
 
-- **和兼容版二选一**，见本页开头。
+- **可以和兼容版同时启用**，但只需要完整版，见本页开头。
 - **只支持当前游戏版本**（Steam 1.0.12.74，风云变幻规则）。版本不符时插件不生效，日志写明原因。
 - **多人游戏没有测试过**；所有玩家必须使用同样的插件和同样的设置。
 - **不能和替换游戏核心的 DLL 模组同时使用**（需要同开的请用兼容版）：c6se 等模组通过改 `GameCores` 表让游戏加载它们自己的整份 GameCore。加载器装好后，只要有游戏核心插件启用，开局时就直接加载原版 GameCore，这类模组不会被加载（`Civ6DllLoader_Loader.log`：`LoadDLL: N GameCore plugin candidate(s), taking over`）。
@@ -393,10 +391,10 @@ the new-game and Load-screen rows are from a small-map new game)
 Except for the rows about the Load page (2026-12-21), the Mods page (2026-12-22) and policies and government (2026-12-26), the "full edition" rows were measured with this project's own 0.1.x
 plugins (Civ6Perf_GameCore, Civ6Perf_SyncFix); the full edition 0.4.0 ships these two byte-identical to 0.1.1.
 
-**Enable only one of the two items.** Do not enable both. Prefer the Full edition; if it causes compatibility problems (for
-example a crash, or another mod stops working), use the Compatible edition instead.
-**Subscribed to both before?** After the update the full edition contains the Compatible edition: disable (or unsubscribe from)
-the Compatible edition; to stay with the Compatible edition, disable the full edition instead. All measurements with their
+**You only need one of the two items; prefer the Full edition.** If it causes compatibility problems (for example a crash, or
+another mod stops working), disable it and use the Compatible edition alone.
+**Enabling both is fine**: the full edition skips the part it shares with the Compatible edition and loads only its own
+plugins, with the same effect as the full edition alone. Keep both at the same version. All measurements with their
 conditions and baselines, and which fixes were done before and which are new: [measurement report REPORT.md](REPORT.md).
 
 - Civ6 Performance (Compatible): Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3856548311>
@@ -520,7 +518,7 @@ files are loaded at startup). The loading part, the Lua fix and the policy card 
 - The policy card part replaces no UI file: the game's own `CityBannerManager` and `ToolTipHelper` load it by its file name prefix,
   so it works together with mods that replace the government screen (Harmony in Diversity included).
 - The Lua fix uses LoadOrder 300010, after Harmony in Diversity's gameplay scripts.
-- Do not enable it together with the full edition (it carries the same files; enable only one of the two, see above).
+- It can be enabled together with the full edition (which carries the same files and skips them, see above).
 
 #### Multiplayer and uninstall
 
@@ -687,11 +685,10 @@ Numbers are from one PC and one save; with fewer mods or a smaller map the gain 
 2. Start a game. If the loader is not installed yet, it installs itself and asks for a restart; restart once (if the
    automatic install does not work, follow the checklist at the start of this section).
 3. Loader already installed: **quit the game completely and start it again** (a newly enabled mod takes effect only after a restart).
-4. Disable the Compatible edition (enable only one of the two, not both).
 
 #### Compatibility, multiplayer, uninstall
 
-- **Use either this or the Compatible edition**, see the top of this page.
+- **Can be enabled together with the Compatible edition**, but the full edition alone is enough; see the top of this page.
 - **Current game build only** (Steam 1.0.12.74, Gathering Storm rules). On another version the plugins stay inactive and the
   log says why.
 - **Multiplayer is untested**; every player must run the same plugins with the same settings.

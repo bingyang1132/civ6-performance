@@ -85,10 +85,9 @@
 
 另一个插件已经挂在同一地址时，对应的那一项让出并写日志。
 
-**两个条目二选一，不要同时启用两个。** 优先用完整版；如果遇到兼容性问题（例如崩溃，或导致其他模组失效），改用兼容版。
-两个 modinfo 都用 `<Blocks>` 声明对方，但实测有的环境下仍能同时启用两个。完整版的 Lua/SQL 组件还带
-`criteria="Civ6PerformanceFull_CompatibleEditionNotInUse"`（`<ModInUse inverse="1">7598d7cd-22e8-4756-9794-d38aee9c9743</ModInUse>`），本意是兼容版正在使用时这些组件不执行；
-两个同时启用时这条后备是否生效，还没有在游戏里验证过。
+**两个条目只需要一个，优先用完整版；两个可以同时启用。** 如果遇到兼容性问题（例如崩溃，或导致其他模组失效），停用完整版，只用兼容版。
+完整版的 Lua/SQL 组件带 `criteria="Civ6PerformanceFull_CompatibleEditionNotInUse"`（`<ModInUse inverse="1">7598d7cd-22e8-4756-9794-d38aee9c9743</ModInUse>`），兼容版正在使用时这些组件不执行，
+由兼容版的同一份文件生效，插件照常加载。2026-12-25 的实机日志确认了这一点（两个版本都是 0.4.0）。两个都用时请保持版本一致。
 
 经过：0.1.x 随附这两个插件。0.2.0 改为随附 Civ6DllMods 基础插件（1.0.0.4），因为同样的三项功能都在基础插件里（GreatWorkOptimizer
 是 Civ6DllMods 先做的；CityPlotScan、SyncArchiveIndex 由本仓库作者移植进去）。0.2.1 紧急移除了基础插件；0.2.2 只用自己的插件补回巨作一项；
@@ -200,11 +199,11 @@ Compatible edition's Lua/SQL. The inis of Civ6Perf_GameCore and Civ6Perf_SyncFix
 
 If another plugin already hooks the same address, that part steps back and logs it.
 
-**Use one of the two items; do not enable both.** Prefer the Full edition; if it causes compatibility problems (for example
-a crash, or another mod stops working), use the Compatible edition instead. Both modinfo files declare `<Blocks>` for the
-other one, but in a test both could still be enabled. The full edition's Lua/SQL components also carry
-`criteria="Civ6PerformanceFull_CompatibleEditionNotInUse"` (`<ModInUse inverse="1">7598d7cd-22e8-4756-9794-d38aee9c9743</ModInUse>`), meant to keep them from running while the
-Compatible edition is in use; whether this fallback works with both enabled has not been tested in game.
+**You only need one of the two items; prefer the Full edition. Both can be enabled together.** If the Full edition causes
+compatibility problems (for example a crash, or another mod stops working), disable it and use the Compatible edition alone.
+The full edition's Lua/SQL components carry `criteria="Civ6PerformanceFull_CompatibleEditionNotInUse"` (`<ModInUse inverse="1">7598d7cd-22e8-4756-9794-d38aee9c9743</ModInUse>`):
+they do not run while the Compatible edition is in use, whose identical files run instead; the plugins load as usual. An
+in-game log of 2026-12-25 confirms this (both editions at 0.4.0). Keep both at the same version.
 
 History: 0.1.x shipped these two plugins. 0.2.0 bundled the Civ6DllMods base plugin (1.0.0.4) instead, because the same three
 functions are in it (GreatWorkOptimizer was done first by Civ6DllMods; CityPlotScan and SyncArchiveIndex were ported there by

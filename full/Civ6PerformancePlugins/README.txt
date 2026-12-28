@@ -17,11 +17,11 @@ Civ6DllMods 基础插件仍暂时移除：0.2.0 中人物颜色异常、边境�
 完整版 = 兼容版“文明6性能优化（兼容版）”的全部内容 + 本模组自己的五个插件 Civ6Perf_GameCore、Civ6Perf_SyncFix（0.1.1 的文件，原样）、Civ6Perf_SaveList、Civ6Perf_ModQuery、Civ6Perf_Yields
 + 加载器 Civ6DllLoader 1.5.5（https://github.com/sociometry/Civ6DllLoader，DX11 和 DX12 都支持，经加载器作者同意随附，不用另外安装）。
 
-和兼容版二选一：
+完整版还是兼容版：
   - 完整版快得多（后期回合和读档），但需要加载器。两个版本都不改变游戏结果。
   - 兼容版不需要加载器，不改变游戏结果，可以和替换游戏核心的 DLL 模组同时使用。
-  - 不要同时启用两个。优先用完整版（本模组）；如果遇到兼容性问题（例如崩溃，或导致其他模组失效），改用兼容版。
-  - 以前两个都订阅的：更新后在“额外内容”里停用兼容版（或退订），只留完整版；想继续用兼容版的，停用本模组。
+  - 只需要一个，优先用完整版（本模组）。两个可以同时启用：本模组会跳过和兼容版重复的部分，效果和只用本模组相同。
+  - 如果遇到兼容性问题（例如崩溃，或导致其他模组失效），停用本模组，只用兼容版。
 
 安装：从创意工坊订阅，或把这个 Civ6PerformancePlugins 文件夹放进
   文档\My Games\Sid Meier's Civilization VI\Mods\
@@ -116,15 +116,15 @@ Full edition = everything in the Compatible edition "Civ6 Performance (Compatibl
 Civ6Perf_SyncFix (the 0.1.1 files, unchanged), Civ6Perf_SaveList, Civ6Perf_ModQuery and Civ6Perf_Yields + the loader Civ6DllLoader 1.5.5 (https://github.com/sociometry/Civ6DllLoader; DX11 and DX12; included with its author's permission,
 nothing else to install).
 
-Use either the full or the Compatible edition:
+Full or Compatible edition:
   - The full edition is much faster (late-game turns and save loading), but needs the loader. Neither edition changes
     game results.
   - The Compatible edition needs no loader, keeps game results unchanged and works together with DLL mods that replace
     the GameCore.
-  - Do not enable both. Prefer the Full edition (this mod); if it causes compatibility problems (for example a crash,
-    or another mod stops working), use the Compatible edition instead.
-  - Subscribed to both before? After the update, disable (or unsubscribe from) the Compatible edition in Additional
-    Content and keep the full edition; to stay with the Compatible edition, disable this mod instead.
+  - You only need one; prefer the Full edition (this mod). Both can be enabled together: this mod skips the part it
+    shares with the Compatible edition, with the same effect as this mod alone.
+  - If it causes compatibility problems (for example a crash, or another mod stops working), disable this mod and use
+    the Compatible edition alone.
 
 Install: subscribe on the Steam Workshop, or put this Civ6PerformancePlugins folder into
   Documents\My Games\Sid Meier's Civilization VI\Mods\

@@ -17,8 +17,8 @@
      切换政体时的卡顿要用完整版才能解决。
 这是兼容版：不带 DLL，不需要加载器，不改变游戏结果，可以和替换游戏核心的 DLL 模组同时使用。
 “文明6性能优化（完整版）”已经包含本模组的全部内容，另带六项插件优化和加载器 Civ6DllLoader（自动安装），快得多，
-同样不改变游戏结果。两个二选一，不要同时启用。优先用完整版；如果遇到兼容性问题（例如崩溃，或导致其他模组失效），
-改用兼容版（本模组）。
+同样不改变游戏结果。只需要一个，优先用完整版；两个都启用也可以，重复的部分只加载一次，效果和只用完整版相同。
+如果完整版遇到兼容性问题（例如崩溃，或导致其他模组失效），停用完整版，只用兼容版（本模组）。
 卸载：不影响存档（AffectsSavedGames=0），随时可以停用或删除。
 说明、实测数据和源码：https://github.com/bingyang1132/civ6-performance
 
@@ -41,9 +41,10 @@ What it does:
      per batch (21 cities: about 1.6 s -> about 0.05 s). The freeze when you switch government needs the full edition.
 This is the Compatible edition: no DLL, no loader needed, game results unchanged, works together with DLL mods that
 replace the GameCore. "Civ6 Performance (Full)" contains everything in this mod plus six plugin speed-ups and the loader
-Civ6DllLoader (installed automatically); it is much faster and does not change game results either. Do not enable both. Prefer
-the Full edition; if it causes compatibility problems (for example a crash, or another mod stops working), use the
-Compatible edition (this mod) instead.
+Civ6DllLoader (installed automatically); it is much faster and does not change game results either. You only
+need one; prefer the Full edition. Enabling both is fine: the shared part loads only once, with the same effect as the
+Full edition alone. If the Full edition causes compatibility problems (for example a crash, or another mod stops
+working), disable it and use the Compatible edition (this mod) alone.
 Uninstall: saves do not depend on it (AffectsSavedGames=0); disable or delete it at any time.
 Details, measurements and source: https://github.com/bingyang1132/civ6-performance
 
